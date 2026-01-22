@@ -1,0 +1,80 @@
+/**
+ * 私房甜品小程序 - 样式变量说明文档
+ *
+ * 注意：实际变量定义在 src/uni.scss 中
+ * 本文件仅作为参考文档，不会被编译引用
+ *
+ * 使用方式：
+ * - uni.scss 中定义的 SCSS 变量会自动注入到所有 vue 组件中
+ * - 在 vue 文件的 <style lang="scss"> 中可直接使用变量
+ *
+ * 示例：
+ * <style lang="scss" scoped>
+ * .my-class {
+ *   color: $ss-primary-color;
+ *   background: $ss-bg-color;
+ * }
+ * </style>
+ */
+
+// ==================== 变量清单 ====================
+
+// 品牌色
+// $ss-primary-color    主色 - 焦糖棕 #8B4513
+// $ss-primary-light    主色浅 #A0522D
+// $ss-primary-dark     主色深 #6B3410
+
+// 背景色
+// $ss-bg-color         页面背景 - 奶油色 #FAF8F5
+// $ss-bg-white         白色背景 #FFFFFF
+// $ss-bg-card          卡片背景 #FFFFFF
+
+// 文字色
+// $ss-text-color       主文字 #333333
+// $ss-text-secondary   次要文字 #666666
+// $ss-text-placeholder 提示文字 #999999
+// $ss-text-white       白色文字 #FFFFFF
+
+// 边框色
+// $ss-border-color     边框色 #F0F0F0
+// $ss-border-light     浅边框 #F5F5F5
+
+// 功能色
+// $ss-success-color    成功 #52C41A
+// $ss-warning-color    警告 #FAAD14
+// $ss-error-color      错误 #FF4D4F
+// $ss-info-color       信息 #1890FF
+
+// 库存状态色
+// $ss-stock-normal     库存充足 #52C41A
+// $ss-stock-low        库存紧张 #FAAD14
+// $ss-stock-empty      售罄 #999999
+
+// 字体大小
+// $ss-font-xs          22rpx
+// $ss-font-sm          24rpx
+// $ss-font-base        28rpx
+// $ss-font-md          30rpx
+// $ss-font-lg          32rpx
+// $ss-font-xl          36rpx
+// $ss-font-xxl         48rpx
+
+// 圆角
+// $ss-radius-sm        8rpx
+// $ss-radius-base      12rpx
+// $ss-radius-md        16rpx
+// $ss-radius-lg        24rpx
+// $ss-radius-full      9999rpx
+
+// 间距
+// $ss-spacing-xs       8rpx
+// $ss-spacing-sm       12rpx
+// $ss-spacing-base     16rpx
+// $ss-spacing-md       24rpx
+// $ss-spacing-lg       32rpx
+// $ss-spacing-xl       48rpx
+
+// 阴影
+// $ss-shadow-sm        0 2rpx 8rpx rgba(0, 0, 0, 0.04)
+// $ss-shadow-base      0 4rpx 16rpx rgba(0, 0, 0, 0.08)
+// $ss-shadow-lg        0 8rpx 24rpx rgba(0, 0, 0, 0.12)

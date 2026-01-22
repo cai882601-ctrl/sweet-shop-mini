@@ -1,0 +1,104 @@
+/**
+ * 私房甜品小程序 - 全局 SCSS 变量
+ *
+ * uni.scss 会被自动注入到每个组件，无需手动 import
+ * 这里定义的变量可以在所有 vue 文件中直接使用
+ */
+
+// ==================== 品牌色 ====================
+$ss-primary-color: #8B4513;           // 主色 - 焦糖棕
+$ss-primary-light: #A0522D;           // 主色浅
+$ss-primary-dark: #6B3410;            // 主色深
+
+// ==================== 背景色 ====================
+$ss-bg-color: #FAF8F5;                // 页面背景 - 奶油色
+$ss-bg-white: #FFFFFF;                // 白色背景
+$ss-bg-card: #FFFFFF;                 // 卡片背景
+
+// ==================== 文字色 ====================
+$ss-text-color: #333333;              // 主文字
+$ss-text-secondary: #666666;          // 次要文字
+$ss-text-placeholder: #999999;        // 提示文字
+$ss-text-white: #FFFFFF;              // 白色文字
+
+// ==================== 边框色 ====================
+$ss-border-color: #F0F0F0;            // 边框色
+$ss-border-light: #F5F5F5;            // 浅边框
+
+// ==================== 功能色 ====================
+$ss-success-color: #52C41A;           // 成功
+$ss-warning-color: #FAAD14;           // 警告
+$ss-error-color: #FF4D4F;             // 错误
+$ss-info-color: #1890FF;              // 信息
+
+// ==================== 库存状态色 ====================
+$ss-stock-normal: #52C41A;            // 库存充足
+$ss-stock-low: #FAAD14;               // 库存紧张
+$ss-stock-empty: #999999;             // 售罄
+
+// ==================== 字体大小 ====================
+$ss-font-xs: 22rpx;
+$ss-font-sm: 24rpx;
+$ss-font-base: 28rpx;
+$ss-font-md: 30rpx;
+$ss-font-lg: 32rpx;
+$ss-font-xl: 36rpx;
+$ss-font-xxl: 48rpx;
+
+// ==================== 圆角 ====================
+$ss-radius-sm: 8rpx;
+$ss-radius-base: 12rpx;
+$ss-radius-md: 16rpx;
+$ss-radius-lg: 24rpx;
+$ss-radius-full: 9999rpx;
+
+// ==================== 间距 ====================
+$ss-spacing-xs: 8rpx;
+$ss-spacing-sm: 12rpx;
+$ss-spacing-base: 16rpx;
+$ss-spacing-md: 24rpx;
+$ss-spacing-lg: 32rpx;
+$ss-spacing-xl: 48rpx;
+
+// ==================== 阴影 ====================
+$ss-shadow-sm: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+$ss-shadow-base: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+$ss-shadow-lg: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+
+// ==================== uni-app 默认变量覆盖 ====================
+$uni-color-primary: $ss-primary-color;
+$uni-color-success: $ss-success-color;
+$uni-color-warning: $ss-warning-color;
+$uni-color-error: $ss-error-color;
+
+$uni-text-color: $ss-text-color;
+$uni-text-color-inverse: $ss-text-white;
+$uni-text-color-grey: $ss-text-placeholder;
+$uni-text-color-placeholder: $ss-text-placeholder;
+$uni-text-color-disable: #c0c0c0;
+
+$uni-bg-color: $ss-bg-white;
+$uni-bg-color-grey: $ss-bg-color;
+$uni-bg-color-hover: #f1f1f1;
+$uni-bg-color-mask: rgba(0, 0, 0, 0.4);
+
+$uni-border-color: $ss-border-color;
+
+$uni-font-size-sm: 12px;
+$uni-font-size-base: 14px;
+$uni-font-size-lg: 16px;
+
+$uni-border-radius-sm: 4rpx;
+$uni-border-radius-base: 8rpx;
+$uni-border-radius-lg: 12rpx;
+$uni-border-radius-circle: 50%;
+
+$uni-spacing-row-sm: 10rpx;
+$uni-spacing-row-base: 20rpx;
+$uni-spacing-row-lg: 30rpx;
+
+$uni-spacing-col-sm: 8rpx;
+$uni-spacing-col-base: 16rpx;
+$uni-spacing-col-lg: 24rpx;
+
+$uni-opacity-disabled: 0.3;

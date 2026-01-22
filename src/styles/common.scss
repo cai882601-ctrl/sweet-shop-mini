@@ -1,0 +1,165 @@
+/**
+ * 私房甜品小程序 - 公共样式
+ *
+ * 注意：SCSS 变量已在 uni.scss 中定义，会自动注入
+ * 这里只定义公共 CSS 类
+ */
+
+// 清除默认样式
+page {
+  background-color: $ss-bg-color;
+  font-size: $ss-font-base;
+  color: $ss-text-color;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+// 安全区域
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+// Flex 布局
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+// 文字省略
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ellipsis-2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+// 价格样式
+.price {
+  color: $ss-primary-color;
+  font-weight: 500;
+
+  &__symbol {
+    font-size: 0.8em;
+  }
+
+  &__integer {
+    font-size: 1.2em;
+  }
+
+  &__decimal {
+    font-size: 0.8em;
+  }
+
+  &--original {
+    color: $ss-text-placeholder;
+    text-decoration: line-through;
+    font-weight: normal;
+  }
+}
+
+// 按钮样式
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 $ss-spacing-lg;
+  height: 80rpx;
+  font-size: $ss-font-base;
+  border-radius: $ss-radius-base;
+  border: none;
+  background: none;
+
+  &::after {
+    border: none;
+  }
+
+  &--primary {
+    background-color: $ss-primary-color;
+    color: $ss-text-white;
+  }
+
+  &--secondary {
+    background-color: rgba($ss-primary-color, 0.1);
+    color: $ss-primary-color;
+  }
+
+  &--disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  &--small {
+    height: 56rpx;
+    padding: 0 $ss-spacing-md;
+    font-size: $ss-font-sm;
+  }
+
+  &--large {
+    height: 96rpx;
+    font-size: $ss-font-lg;
+  }
+
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+}
+
+// 卡片样式
+.card {
+  background-color: $ss-bg-card;
+  border-radius: $ss-radius-md;
+  padding: $ss-spacing-md;
+  margin-bottom: $ss-spacing-md;
+}
+
+// 分割线
+.divider {
+  height: 1rpx;
+  background-color: $ss-border-color;
+  margin: $ss-spacing-md 0;
+}
+
+// 徽标
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 8rpx;
+  font-size: 20rpx;
+  color: $ss-text-white;
+  background-color: $ss-error-color;
+  border-radius: $ss-radius-full;
+}
