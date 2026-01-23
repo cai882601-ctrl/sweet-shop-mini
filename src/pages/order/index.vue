@@ -17,7 +17,7 @@
         @tap="switchTab(tab.value)"
       >
         <text class="tab-text">{{ tab.label }}</text>
-        <view class="tab-badge" v-if="tab.count && tab.count > 0">
+        <view v-if="tab.count && tab.count > 0" class="tab-badge">
           {{ tab.count > 99 ? '99+' : tab.count }}
         </view>
       </view>
@@ -25,9 +25,9 @@
 
     <!-- 订单列表 -->
     <scroll-view
+      v-if="filteredOrders.length > 0"
       scroll-y
       class="order-list"
-      v-if="filteredOrders.length > 0"
       @scrolltolower="loadMore"
     >
       <view
@@ -44,18 +44,14 @@
 
         <!-- 商品列表 -->
         <view class="order-products">
-          <view
-            v-for="(item, index) in order.items.slice(0, 2)"
-            :key="item.productId"
-            class="product-item"
-          >
+          <view v-for="item in order.items.slice(0, 2)" :key="item.productId" class="product-item">
             <image class="product-image" :src="item.image" mode="aspectFill" />
             <view class="product-info">
               <text class="product-name">{{ item.productName }}</text>
               <text class="product-quantity">×{{ item.quantity }}</text>
             </view>
           </view>
-          <view class="more-products" v-if="order.items.length > 2">
+          <view v-if="order.items.length > 2" class="more-products">
             <text>等{{ order.items.length }}件商品</text>
           </view>
         </view>
@@ -70,13 +66,13 @@
         </view>
 
         <!-- 待付款倒计时 -->
-        <view class="countdown-bar" v-if="order.status === 'pending'">
+        <view v-if="order.status === 'pending'" class="countdown-bar">
           <text class="countdown-icon">⏰</text>
           <text class="countdown-text">请在 {{ order.countdown || '30:00' }} 内完成支付</text>
         </view>
 
         <!-- 待取货信息 -->
-        <view class="pickup-bar" v-if="order.status === 'paid'">
+        <view v-if="order.status === 'paid'" class="pickup-bar">
           <view class="pickup-time">
             <text class="pickup-icon">📅</text>
             <text class="pickup-text">{{ order.pickupDate }} {{ order.pickupPeriod }}取货</text>
@@ -129,16 +125,16 @@
       </view>
 
       <!-- 加载更多 -->
-      <view class="load-more" v-if="hasMore">
+      <view v-if="hasMore" class="load-more">
         <text>加载更多...</text>
       </view>
-      <view class="no-more" v-else>
+      <view v-else class="no-more">
         <text>没有更多订单了</text>
       </view>
     </scroll-view>
 
     <!-- 空状态 -->
-    <view class="empty-wrapper" v-else>
+    <view v-else class="empty-wrapper">
       <SsEmpty
         type="order"
         :text="emptyText"
@@ -148,12 +144,16 @@
         @action="goHome"
       />
     </view>
+
+    <!-- TabBar -->
+    <TabBar current="/pages/order/index" />
   </view>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import SsEmpty from '@/components/common/Empty/index.vue'
+import TabBar from '@/components/common/TabBar/index.vue'
 
 // 订单类型定义
 interface OrderItem {
@@ -394,7 +394,7 @@ function cancelOrder(order: Order) {
   uni.showModal({
     title: '提示',
     content: '确定取消订单吗？',
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         order.status = 'cancelled'
         uni.showToast({ title: '订单已取消', icon: 'success' })
@@ -404,7 +404,7 @@ function cancelOrder(order: Order) {
 }
 
 // 导航
-function openNavigation(order: Order) {
+function openNavigation(_order: Order) {
   uni.openLocation({
     latitude: 24.7325,
     longitude: 118.6482,
@@ -415,7 +415,7 @@ function openNavigation(order: Order) {
 }
 
 // 再来一单
-function reorder(order: Order) {
+function reorder(_order: Order) {
   uni.showToast({ title: '已加入购物车', icon: 'success' })
   setTimeout(() => {
     uni.switchTab({ url: '/pages/cart/index' })
@@ -438,12 +438,12 @@ onMounted(() => {
   background-color: $ss-bg-color;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(100rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
 }
 
-// 顶部导航
+// 顶部导航 - 暖色渐变
 .header {
-  background-color: $ss-bg-white;
+  background: linear-gradient(180deg, $ss-bg-cream 0%, $ss-bg-color 100%);
   padding-top: env(safe-area-inset-top);
 
   &__content {
@@ -457,56 +457,53 @@ onMounted(() => {
   }
 }
 
-// 状态Tab
+// 状态Tab - 卡片风格
 .tabs {
   display: flex;
-  background-color: $ss-bg-white;
-  padding: 0 16rpx;
-  border-bottom: 1rpx solid $ss-border-light;
+  background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
+  margin: 0 32rpx 24rpx;
+  padding: 8rpx;
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
 
   .tab-item {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24rpx 0;
+    padding: 20rpx 0;
     position: relative;
+    border-radius: $ss-radius-md;
+    transition: all 0.3s ease;
 
     .tab-text {
-      font-size: $ss-font-base;
+      font-size: $ss-font-sm;
       color: $ss-text-secondary;
+      transition: all 0.3s ease;
     }
 
     .tab-badge {
       min-width: 32rpx;
       height: 32rpx;
       padding: 0 8rpx;
-      margin-left: 8rpx;
+      margin-left: 6rpx;
       font-size: 20rpx;
       color: $ss-text-white;
-      background-color: $ss-error-color;
+      background: $ss-gradient-primary;
       border-radius: 16rpx;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 2rpx 8rpx rgba(196, 164, 107, 0.3);
     }
 
     &.active {
+      background-color: $ss-bg-white;
+      box-shadow: $ss-shadow-sm;
+
       .tab-text {
         color: $ss-primary-color;
-        font-weight: 500;
-      }
-
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 48rpx;
-        height: 6rpx;
-        background-color: $ss-primary-color;
-        border-radius: 3rpx;
+        font-weight: 600;
       }
     }
   }
@@ -515,22 +512,24 @@ onMounted(() => {
 // 订单列表
 .order-list {
   flex: 1;
-  padding: 24rpx 32rpx;
+  padding: 0 32rpx 24rpx;
   width: 100%;
   box-sizing: border-box;
 }
 
-// 订单卡片 - 关键：设置宽度和盒模型
+// 订单卡片 - 24rpx圆角，奶油色渐变背景，柔和阴影
 .order-card {
   width: 100%;
   box-sizing: border-box;
-  background-color: $ss-bg-white;
-  border-radius: $ss-radius-md;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
   margin-bottom: 24rpx;
-  overflow: visible; // 不裁切内容
+  overflow: hidden;
+  box-shadow: $ss-shadow-base;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
-// 订单头部 - flex布局：左侧订单号可收缩，右侧状态固定
+// 订单头部
 .order-header {
   width: 100%;
   box-sizing: border-box;
@@ -538,11 +537,12 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 24rpx;
-  border-bottom: 1rpx solid $ss-border-light;
+  background: linear-gradient(135deg, rgba(196, 164, 107, 0.08) 0%, rgba(196, 164, 107, 0.03) 100%);
+  border-bottom: 1rpx solid rgba(196, 164, 107, 0.15);
 
   .order-no {
     flex: 1;
-    min-width: 0; // 关键：允许收缩
+    min-width: 0;
     font-size: $ss-font-sm;
     color: $ss-text-secondary;
     overflow: hidden;
@@ -551,31 +551,51 @@ onMounted(() => {
   }
 
   .order-status {
-    flex-shrink: 0; // 关键：不收缩
+    flex-shrink: 0;
     margin-left: 16rpx;
-    font-size: $ss-font-sm;
-    font-weight: 500;
-    padding: 4rpx 16rpx;
-    border-radius: $ss-radius-sm;
+    font-size: $ss-font-xs;
+    font-weight: 600;
+    padding: 6rpx 16rpx;
+    border-radius: 20rpx;
 
+    // 待付款 - 焦糖色系
     &.pending {
-      color: #ff9800;
-      background-color: #fff3e0;
+      color: $ss-primary-color;
+      background: linear-gradient(
+        135deg,
+        rgba(196, 164, 107, 0.2) 0%,
+        rgba(196, 164, 107, 0.1) 100%
+      );
+      border: 1rpx solid rgba(196, 164, 107, 0.3);
     }
 
+    // 待取货 - 温暖绿色
     &.paid {
-      color: #2196f3;
-      background-color: #e3f2fd;
+      color: #6b8e5b;
+      background: linear-gradient(
+        135deg,
+        rgba(107, 142, 91, 0.15) 0%,
+        rgba(107, 142, 91, 0.08) 100%
+      );
+      border: 1rpx solid rgba(107, 142, 91, 0.25);
     }
 
+    // 已完成 - 柔和灰棕
     &.completed {
-      color: #4caf50;
-      background-color: #e8f5e9;
+      color: #8b7355;
+      background: linear-gradient(
+        135deg,
+        rgba(139, 115, 85, 0.12) 0%,
+        rgba(139, 115, 85, 0.06) 100%
+      );
+      border: 1rpx solid rgba(139, 115, 85, 0.2);
     }
 
+    // 已取消
     &.cancelled {
       color: $ss-text-placeholder;
       background-color: $ss-bg-color;
+      border: 1rpx solid $ss-border-light;
     }
   }
 }
@@ -591,44 +611,47 @@ onMounted(() => {
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    padding: 8rpx 0;
+    padding: 12rpx 0;
 
     .product-image {
-      width: 80rpx;
-      height: 80rpx;
-      border-radius: $ss-radius-sm;
-      flex-shrink: 0; // 图片不收缩
+      width: 88rpx;
+      height: 88rpx;
+      border-radius: $ss-radius-md;
+      flex-shrink: 0;
+      box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
     }
 
     .product-info {
       flex: 1;
-      min-width: 0; // 关键：允许收缩
+      min-width: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-left: 16rpx;
+      margin-left: 20rpx;
 
       .product-name {
         flex: 1;
-        min-width: 0; // 关键：允许收缩
+        min-width: 0;
         font-size: $ss-font-sm;
         color: $ss-text-color;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+        line-height: 1.4;
       }
 
       .product-quantity {
-        flex-shrink: 0; // 关键：不收缩
+        flex-shrink: 0;
         margin-left: 16rpx;
         font-size: $ss-font-sm;
-        color: $ss-text-secondary;
+        color: $ss-primary-color;
+        font-weight: 500;
       }
     }
   }
 
   .more-products {
-    padding: 8rpx 0;
+    padding: 12rpx 0 4rpx;
     font-size: $ss-font-xs;
     color: $ss-text-placeholder;
   }
@@ -641,8 +664,8 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16rpx 24rpx;
-  border-top: 1rpx solid $ss-border-light;
+  padding: 20rpx 24rpx;
+  border-top: 1rpx solid rgba(196, 164, 107, 0.15);
 
   .item-count {
     flex: 1;
@@ -663,63 +686,67 @@ onMounted(() => {
     }
 
     .amount {
-      font-size: $ss-font-lg;
-      font-weight: 600;
-      color: $ss-text-color;
+      font-size: 36rpx;
+      font-weight: 700;
+      color: $ss-primary-color;
     }
   }
 }
 
-// 待付款倒计时
+// 待付款倒计时 - 使用品牌暖色
 .countdown-bar {
   width: 100%;
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  padding: 16rpx 24rpx;
-  background-color: #fff3e0;
+  padding: 20rpx 24rpx;
+  background: linear-gradient(135deg, rgba(196, 164, 107, 0.15) 0%, rgba(196, 164, 107, 0.08) 100%);
+  border-top: 1rpx solid rgba(196, 164, 107, 0.2);
 
   .countdown-icon {
     flex-shrink: 0;
-    font-size: 28rpx;
-    margin-right: 8rpx;
+    font-size: 32rpx;
+    margin-right: 12rpx;
   }
 
   .countdown-text {
     flex: 1;
     min-width: 0;
     font-size: $ss-font-sm;
-    color: #ff9800;
+    color: $ss-primary-color;
+    font-weight: 500;
   }
 }
 
-// 待取货信息
+// 待取货信息 - 使用温暖绿色
 .pickup-bar {
   width: 100%;
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16rpx 24rpx;
-  background-color: #e3f2fd;
+  padding: 20rpx 24rpx;
+  background: linear-gradient(135deg, rgba(107, 142, 91, 0.12) 0%, rgba(107, 142, 91, 0.06) 100%);
+  border-top: 1rpx solid rgba(107, 142, 91, 0.15);
 
   .pickup-time {
     flex: 1;
-    min-width: 0; // 关键：允许收缩
+    min-width: 0;
     display: flex;
     align-items: center;
 
     .pickup-icon {
       flex-shrink: 0;
-      font-size: 28rpx;
-      margin-right: 8rpx;
+      font-size: 32rpx;
+      margin-right: 12rpx;
     }
 
     .pickup-text {
       flex: 1;
       min-width: 0;
       font-size: $ss-font-sm;
-      color: #2196f3;
+      color: #6b8e5b;
+      font-weight: 500;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -727,10 +754,14 @@ onMounted(() => {
   }
 
   .pickup-code {
-    flex-shrink: 0; // 关键：不收缩
+    flex-shrink: 0;
     margin-left: 16rpx;
     display: flex;
     align-items: center;
+    background: $ss-bg-white;
+    padding: 8rpx 16rpx;
+    border-radius: $ss-radius-md;
+    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
 
     .code-label {
       font-size: $ss-font-xs;
@@ -740,8 +771,8 @@ onMounted(() => {
 
     .code-value {
       font-size: $ss-font-lg;
-      font-weight: 600;
-      color: #2196f3;
+      font-weight: 700;
+      color: #6b8e5b;
       letter-spacing: 4rpx;
     }
   }
@@ -753,25 +784,37 @@ onMounted(() => {
   box-sizing: border-box;
   display: flex;
   justify-content: flex-end;
-  gap: 16rpx;
+  gap: 20rpx;
   padding: 20rpx 24rpx;
-  border-top: 1rpx solid $ss-border-light;
+  border-top: 1rpx solid rgba(196, 164, 107, 0.15);
 
   .action-btn {
     flex-shrink: 0;
-    padding: 12rpx 32rpx;
-    border-radius: $ss-radius-sm;
+    padding: 16rpx 36rpx;
+    border-radius: 36rpx;
     font-size: $ss-font-sm;
+    font-weight: 500;
+    transition: all 0.2s ease;
 
     &.primary {
-      background-color: $ss-primary-color;
+      background: $ss-gradient-primary;
       color: $ss-text-white;
+      box-shadow: 0 4rpx 16rpx rgba(196, 164, 107, 0.4);
+
+      &:active {
+        transform: scale(0.96);
+        box-shadow: 0 2rpx 8rpx rgba(196, 164, 107, 0.3);
+      }
     }
 
     &.secondary {
-      background-color: $ss-bg-color;
+      background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-bg-white 100%);
       color: $ss-text-secondary;
-      border: 1rpx solid $ss-border-color;
+      border: 1rpx solid rgba(196, 164, 107, 0.3);
+
+      &:active {
+        background: $ss-bg-cream;
+      }
     }
   }
 }
@@ -780,7 +823,7 @@ onMounted(() => {
 .load-more,
 .no-more {
   text-align: center;
-  padding: 24rpx;
+  padding: 32rpx;
   font-size: $ss-font-sm;
   color: $ss-text-placeholder;
 }

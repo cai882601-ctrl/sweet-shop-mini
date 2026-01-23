@@ -28,9 +28,10 @@ export const useCartStore = defineStore('cart', () => {
   // 添加商品到购物车
   function addItem(item: CartItem) {
     const existIndex = items.value.findIndex(
-      i => i.productId === item.productId &&
-           i.pickupDate === item.pickupDate &&
-           i.pickupPeriod === item.pickupPeriod
+      i =>
+        i.productId === item.productId &&
+        i.pickupDate === item.pickupDate &&
+        i.pickupPeriod === item.pickupPeriod
     )
 
     if (existIndex > -1) {

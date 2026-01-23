@@ -28,12 +28,17 @@
     <!-- 库存概览 -->
     <view class="overview">
       <view class="overview__item">
-        <text class="overview__value">{{ stockOverview.setCount }}/{{ stockOverview.totalCount }}</text>
+        <text class="overview__value">
+          {{ stockOverview.setCount }}/{{ stockOverview.totalCount }}
+        </text>
         <text class="overview__label">已设置</text>
       </view>
       <view class="overview__divider"></view>
       <view class="overview__item">
-        <text class="overview__value">{{ stockOverview.reservedCount }}<text class="unit">份</text></text>
+        <text class="overview__value">
+          {{ stockOverview.reservedCount }}
+          <text class="unit">份</text>
+        </text>
         <text class="overview__label">已预订</text>
       </view>
       <view class="overview__divider"></view>
@@ -55,7 +60,7 @@
         v-for="item in stockList"
         :key="item.productId"
         class="stock-card"
-        :class="{ 'not-set': !item.isSet, 'readonly': isPastDate }"
+        :class="{ 'not-set': !item.isSet, readonly: isPastDate }"
       >
         <view class="stock-card__main">
           <image class="product-image" :src="item.productImage" mode="aspectFill" />
@@ -63,21 +68,28 @@
             <view class="product-name-row">
               <text class="product-name">{{ item.productName }}</text>
               <text v-if="!item.isSet" class="unset-tag">未设置</text>
-              <text
-                v-else
-                class="status-tag"
-                :class="item.status"
-              >{{ getStatusText(item.status) }}</text>
+              <text v-else class="status-tag" :class="item.status">
+                {{ getStatusText(item.status) }}
+              </text>
             </view>
 
             <template v-if="item.isSet">
               <view class="stock-info">
                 <view class="info-row">
-                  <text class="info-item">限量: <text class="info-value">{{ item.total }}</text></text>
-                  <text class="info-item">已订: <text class="info-value sold">{{ item.sold }}</text></text>
+                  <text class="info-item">
+                    限量:
+                    <text class="info-value">{{ item.total }}</text>
+                  </text>
+                  <text class="info-item">
+                    已订:
+                    <text class="info-value sold">{{ item.sold }}</text>
+                  </text>
                 </view>
                 <view class="info-row">
-                  <text class="info-item">剩余: <text class="info-value" :class="item.status">{{ item.remaining }}</text></text>
+                  <text class="info-item">
+                    剩余:
+                    <text class="info-value" :class="item.status">{{ item.remaining }}</text>
+                  </text>
                 </view>
               </view>
             </template>
@@ -148,9 +160,9 @@
                 <text>-</text>
               </view>
               <input
+                v-model="editQuantity"
                 type="number"
                 class="edit-qty-input"
-                v-model="editQuantity"
                 @blur="validateEditQuantity"
               />
               <view
@@ -222,7 +234,7 @@
                 </view>
                 <text class="product-label">{{ product.productName }}</text>
                 <view class="batch-qty-input">
-                  <input type="number" v-model="product.quantity" :disabled="!product.selected" />
+                  <input v-model="product.quantity" type="number" :disabled="!product.selected" />
                   <text class="qty-unit">份</text>
                 </view>
               </view>
@@ -280,9 +292,11 @@ const isFutureLimit = computed(() => {
 })
 
 function isSameDay(d1: Date, d2: Date): boolean {
-  return d1.getFullYear() === d2.getFullYear() &&
+  return (
+    d1.getFullYear() === d2.getFullYear() &&
     d1.getMonth() === d2.getMonth() &&
     d1.getDate() === d2.getDate()
+  )
 }
 
 function formatDateDisplay(date: Date): string {
@@ -335,7 +349,8 @@ const stockList = ref<StockItem[]>([
   {
     productId: '1',
     productName: '原味拿破仑',
-    productImage: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=200&h=200&fit=crop',
+    productImage:
+      'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=200&h=200&fit=crop',
     isSet: true,
     total: 20,
     sold: 15,
@@ -346,7 +361,8 @@ const stockList = ref<StockItem[]>([
   {
     productId: '2',
     productName: '葡式蛋挞(6个装)',
-    productImage: 'https://images.unsplash.com/photo-1621955964441-c173e01c135b?w=200&h=200&fit=crop',
+    productImage:
+      'https://images.unsplash.com/photo-1621955964441-c173e01c135b?w=200&h=200&fit=crop',
     isSet: true,
     total: 30,
     sold: 28,
@@ -357,7 +373,8 @@ const stockList = ref<StockItem[]>([
   {
     productId: '3',
     productName: '草莓千层',
-    productImage: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=200&h=200&fit=crop',
+    productImage:
+      'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=200&h=200&fit=crop',
     isSet: true,
     total: 15,
     sold: 0,
@@ -379,7 +396,8 @@ const stockList = ref<StockItem[]>([
   {
     productId: '5',
     productName: '巧克力可颂',
-    productImage: 'https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=200&h=200&fit=crop',
+    productImage:
+      'https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=200&h=200&fit=crop',
     isSet: false,
     total: 0,
     sold: 0,
@@ -507,12 +525,14 @@ const batchDates = ref([
   { label: '大后天', selected: false }
 ])
 
-const batchProducts = ref(stockList.value.map(item => ({
-  productId: item.productId,
-  productName: item.productName,
-  selected: item.isSet,
-  quantity: item.total || 20
-})))
+const batchProducts = ref(
+  stockList.value.map(item => ({
+    productId: item.productId,
+    productName: item.productName,
+    selected: item.isSet,
+    quantity: item.total || 20
+  }))
+)
 
 function openBatchSettings() {
   batchProducts.value = stockList.value.map(item => ({
@@ -557,7 +577,7 @@ function goBack() {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: $ss-bg-color;
   padding-bottom: 40rpx;
 }
 
@@ -565,22 +585,24 @@ function goBack() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 88rpx 32rpx 32rpx;
-  background-color: #fff;
+  padding: env(safe-area-inset-top) 32rpx 32rpx;
+  padding-top: calc(env(safe-area-inset-top) + 20rpx);
+  background: linear-gradient(180deg, $ss-bg-white 0%, $ss-bg-cream 100%);
 
   &__left {
     width: 80rpx;
 
     .back-icon {
-      font-size: 48rpx;
-      color: #333;
+      font-size: 44rpx;
+      color: $ss-primary-color;
+      font-weight: 500;
     }
   }
 
   &__title {
     font-size: 36rpx;
     font-weight: 600;
-    color: #333;
+    color: $ss-text-color;
   }
 
   &__right {
@@ -589,7 +611,8 @@ function goBack() {
 
     .batch-btn {
       font-size: 28rpx;
-      color: #8b5a2b;
+      color: $ss-primary-color;
+      font-weight: 500;
     }
   }
 }
@@ -600,21 +623,28 @@ function goBack() {
   align-items: center;
   justify-content: center;
   padding: 32rpx;
-  background-color: #fff;
-  margin-top: 2rpx;
+  background: linear-gradient(180deg, $ss-bg-cream 0%, $ss-bg-white 100%);
 
   .arrow {
-    width: 64rpx;
-    height: 64rpx;
+    width: 68rpx;
+    height: 68rpx;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #f5f5f5;
+    background: $ss-bg-white;
     border-radius: 50%;
+    box-shadow: 0 2rpx 12rpx rgba(196, 164, 107, 0.15);
+    border: 1rpx solid rgba(196, 164, 107, 0.2);
+    transition: all 0.2s ease;
+
+    &:active {
+      transform: scale(0.95);
+    }
 
     text {
-      font-size: 36rpx;
-      color: #333;
+      font-size: 40rpx;
+      color: $ss-primary-color;
+      font-weight: 500;
     }
 
     &.disabled {
@@ -630,20 +660,21 @@ function goBack() {
     gap: 16rpx;
 
     .date-text {
-      font-size: 32rpx;
+      font-size: 34rpx;
       font-weight: 600;
-      color: #333;
+      color: $ss-text-color;
     }
 
     .date-tag {
       font-size: 24rpx;
-      color: #fff;
-      background-color: #8b5a2b;
-      padding: 4rpx 16rpx;
-      border-radius: 20rpx;
+      color: $ss-text-white;
+      background: $ss-gradient-primary;
+      padding: 6rpx 20rpx;
+      border-radius: 24rpx;
+      box-shadow: 0 2rpx 8rpx rgba(196, 164, 107, 0.3);
 
       &.tomorrow {
-        background-color: #e67e22;
+        background: linear-gradient(135deg, #d4a574 0%, #c4a46b 100%);
       }
     }
   }
@@ -653,46 +684,52 @@ function goBack() {
 .overview {
   display: flex;
   align-items: center;
-  background-color: #fff;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
   margin: 24rpx 32rpx;
   padding: 32rpx;
-  border-radius: 16rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 
   &__item {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8rpx;
+    gap: 12rpx;
   }
 
   &__value {
-    font-size: 40rpx;
-    font-weight: 600;
-    color: #333;
+    font-size: 44rpx;
+    font-weight: 700;
+    color: $ss-text-color;
 
     .unit {
       font-size: 24rpx;
       font-weight: 400;
-      color: #666;
+      color: $ss-text-secondary;
       margin-left: 4rpx;
     }
 
     &.warning {
-      color: #e67e22;
+      color: $ss-primary-color;
     }
   }
 
   &__label {
     font-size: 24rpx;
-    color: #999;
+    color: $ss-text-secondary;
   }
 
   &__divider {
     width: 2rpx;
     height: 60rpx;
-    background-color: #eee;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(196, 164, 107, 0.3) 50%,
+      transparent 100%
+    );
   }
 }
 
@@ -701,20 +738,22 @@ function goBack() {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
-  padding: 16rpx 32rpx;
-  background-color: #fff3e0;
+  gap: 12rpx;
+  padding: 20rpx 32rpx;
+  background: linear-gradient(135deg, rgba(196, 164, 107, 0.15) 0%, rgba(196, 164, 107, 0.08) 100%);
   margin: 0 32rpx 24rpx;
-  border-radius: 8rpx;
+  border-radius: $ss-radius-md;
+  border: 1rpx solid rgba(196, 164, 107, 0.2);
 
   .notice-icon {
     font-size: 28rpx;
-    color: #e67e22;
+    color: $ss-primary-color;
   }
 
   .notice-text {
-    font-size: 24rpx;
-    color: #e67e22;
+    font-size: 26rpx;
+    color: $ss-primary-color;
+    font-weight: 500;
   }
 }
 
@@ -724,14 +763,17 @@ function goBack() {
 }
 
 .stock-card {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 32rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  padding: 28rpx;
   margin-bottom: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
+  transition: all 0.2s ease;
 
   &.not-set {
-    border: 2rpx dashed #ddd;
+    border: 2rpx dashed rgba(196, 164, 107, 0.4);
+    background: linear-gradient(135deg, $ss-bg-cream 0%, rgba(196, 164, 107, 0.05) 100%);
   }
 
   &.readonly {
@@ -746,8 +788,9 @@ function goBack() {
   .product-image {
     width: 120rpx;
     height: 120rpx;
-    border-radius: 12rpx;
+    border-radius: $ss-radius-md;
     flex-shrink: 0;
+    box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
   }
 
   .product-info {
@@ -759,41 +802,54 @@ function goBack() {
     display: flex;
     align-items: center;
     gap: 12rpx;
-    margin-bottom: 12rpx;
+    margin-bottom: 16rpx;
   }
 
   .product-name {
     font-size: 30rpx;
-    font-weight: 500;
-    color: #333;
+    font-weight: 600;
+    color: $ss-text-color;
   }
 
   .unset-tag {
     font-size: 22rpx;
-    color: #999;
-    background-color: #f5f5f5;
-    padding: 4rpx 12rpx;
-    border-radius: 4rpx;
+    color: $ss-text-placeholder;
+    background: rgba(153, 153, 153, 0.1);
+    padding: 6rpx 16rpx;
+    border-radius: 16rpx;
   }
 
   .status-tag {
     font-size: 22rpx;
-    padding: 4rpx 12rpx;
-    border-radius: 4rpx;
+    padding: 6rpx 16rpx;
+    border-radius: 16rpx;
+    font-weight: 500;
 
     &.sufficient {
-      color: #27ae60;
-      background-color: #e8f8f0;
+      color: #6b8e5b;
+      background: linear-gradient(
+        135deg,
+        rgba(107, 142, 91, 0.15) 0%,
+        rgba(107, 142, 91, 0.1) 100%
+      );
     }
 
     &.low {
-      color: #e67e22;
-      background-color: #fef5e7;
+      color: $ss-primary-color;
+      background: linear-gradient(
+        135deg,
+        rgba(196, 164, 107, 0.15) 0%,
+        rgba(196, 164, 107, 0.1) 100%
+      );
     }
 
     &.soldout {
-      color: #e74c3c;
-      background-color: #fdedec;
+      color: #c17a6e;
+      background: linear-gradient(
+        135deg,
+        rgba(193, 122, 110, 0.15) 0%,
+        rgba(193, 122, 110, 0.1) 100%
+      );
     }
   }
 
@@ -801,39 +857,39 @@ function goBack() {
     .info-row {
       display: flex;
       gap: 32rpx;
-      margin-bottom: 8rpx;
+      margin-bottom: 10rpx;
     }
 
     .info-item {
       font-size: 26rpx;
-      color: #666;
+      color: $ss-text-secondary;
     }
 
     .info-value {
-      font-weight: 500;
-      color: #333;
+      font-weight: 600;
+      color: $ss-text-color;
 
       &.sold {
-        color: #8b5a2b;
+        color: $ss-primary-color;
       }
 
       &.sufficient {
-        color: #27ae60;
+        color: #6b8e5b;
       }
 
       &.low {
-        color: #e67e22;
+        color: $ss-primary-color;
       }
 
       &.soldout {
-        color: #e74c3c;
+        color: #c17a6e;
       }
     }
   }
 
   .unset-hint {
     font-size: 26rpx;
-    color: #999;
+    color: $ss-text-placeholder;
     margin-top: 16rpx;
   }
 
@@ -841,10 +897,10 @@ function goBack() {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 24rpx;
+    gap: 20rpx;
     margin-top: 24rpx;
     padding-top: 24rpx;
-    border-top: 2rpx solid #f5f5f5;
+    border-top: 1rpx dashed rgba(196, 164, 107, 0.2);
   }
 
   .quantity-control {
@@ -854,17 +910,23 @@ function goBack() {
   }
 
   .qty-btn {
-    width: 56rpx;
-    height: 56rpx;
+    width: 60rpx;
+    height: 60rpx;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #f5f5f5;
-    border-radius: 8rpx;
+    background: $ss-bg-cream;
+    border-radius: $ss-radius-sm;
+    border: 1rpx solid rgba(196, 164, 107, 0.2);
+    transition: all 0.2s ease;
+
+    &:active {
+      transform: scale(0.95);
+    }
 
     text {
-      font-size: 32rpx;
-      color: #333;
+      font-size: 36rpx;
+      color: $ss-text-secondary;
     }
 
     &.disabled {
@@ -872,49 +934,65 @@ function goBack() {
     }
 
     &.plus {
-      background-color: #8b5a2b;
+      background: $ss-gradient-primary;
+      border: none;
+      box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.3);
 
       text {
-        color: #fff;
+        color: $ss-text-white;
       }
     }
   }
 
   .qty-value {
-    font-size: 32rpx;
-    font-weight: 600;
-    color: #333;
-    min-width: 60rpx;
+    font-size: 36rpx;
+    font-weight: 700;
+    color: $ss-primary-color;
+    min-width: 72rpx;
     text-align: center;
   }
 
   .edit-btn {
-    padding: 12rpx 32rpx;
-    background-color: #f5f5f5;
-    border-radius: 8rpx;
+    padding: 14rpx 32rpx;
+    background: $ss-bg-cream;
+    border-radius: 32rpx;
+    border: 1rpx solid rgba(196, 164, 107, 0.3);
+    transition: all 0.2s ease;
+
+    &:active {
+      transform: scale(0.98);
+    }
 
     text {
       font-size: 26rpx;
-      color: #666;
+      color: $ss-text-secondary;
+      font-weight: 500;
     }
   }
 
   .set-btn {
     flex: 1;
     padding: 20rpx;
-    background-color: #8b5a2b;
-    border-radius: 8rpx;
+    background: $ss-gradient-primary;
+    border-radius: 40rpx;
     text-align: center;
+    box-shadow: 0 4rpx 16rpx rgba(196, 164, 107, 0.4);
+    transition: all 0.2s ease;
+
+    &:active {
+      transform: scale(0.98);
+    }
 
     text {
       font-size: 28rpx;
-      color: #fff;
+      color: $ss-text-white;
+      font-weight: 500;
     }
   }
 
   .readonly-text {
     font-size: 26rpx;
-    color: #999;
+    color: $ss-text-placeholder;
   }
 }
 
@@ -933,35 +1011,39 @@ function goBack() {
 }
 
 .modal {
-  width: 600rpx;
-  background-color: #fff;
-  border-radius: 24rpx;
+  width: 620rpx;
+  background: linear-gradient(180deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
   overflow: hidden;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.15);
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 32rpx;
-    border-bottom: 2rpx solid #f5f5f5;
+    border-bottom: 1rpx solid rgba(196, 164, 107, 0.15);
+    background: $ss-bg-white;
   }
 
   &__title {
-    font-size: 32rpx;
+    font-size: 34rpx;
     font-weight: 600;
-    color: #333;
+    color: $ss-text-color;
   }
 
   &__close {
-    width: 48rpx;
-    height: 48rpx;
+    width: 52rpx;
+    height: 52rpx;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: rgba(196, 164, 107, 0.1);
+    border-radius: 50%;
 
     text {
-      font-size: 40rpx;
-      color: #999;
+      font-size: 36rpx;
+      color: $ss-text-secondary;
     }
   }
 
@@ -971,31 +1053,44 @@ function goBack() {
 
   &__footer {
     display: flex;
-    border-top: 2rpx solid #f5f5f5;
+    gap: 24rpx;
+    padding: 24rpx 32rpx;
+    background: $ss-bg-white;
+    border-top: 1rpx solid rgba(196, 164, 107, 0.1);
   }
 }
 
 .modal-btn {
   flex: 1;
-  padding: 28rpx;
+  padding: 24rpx;
   text-align: center;
+  border-radius: 40rpx;
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
 
   text {
     font-size: 30rpx;
+    font-weight: 500;
   }
 
   &.cancel {
-    border-right: 2rpx solid #f5f5f5;
+    background: $ss-bg-cream;
+    border: 1rpx solid rgba(196, 164, 107, 0.3);
 
     text {
-      color: #666;
+      color: $ss-text-secondary;
     }
   }
 
   &.confirm {
+    background: $ss-gradient-primary;
+    box-shadow: 0 4rpx 16rpx rgba(196, 164, 107, 0.4);
+
     text {
-      color: #8b5a2b;
-      font-weight: 500;
+      color: $ss-text-white;
     }
   }
 }
@@ -1005,54 +1100,70 @@ function goBack() {
   display: flex;
   justify-content: space-between;
   margin-bottom: 20rpx;
+  padding: 16rpx 20rpx;
+  background: rgba(196, 164, 107, 0.08);
+  border-radius: $ss-radius-md;
 }
 
 .edit-label {
   font-size: 28rpx;
-  color: #666;
+  color: $ss-text-secondary;
 }
 
 .edit-value {
   font-size: 28rpx;
-  color: #333;
+  color: $ss-text-color;
+  font-weight: 500;
 }
 
 .edit-divider {
-  height: 2rpx;
-  background-color: #f5f5f5;
-  margin: 24rpx 0;
+  height: 1rpx;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(196, 164, 107, 0.3) 50%,
+    transparent 100%
+  );
+  margin: 28rpx 0;
 }
 
 .edit-stock {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24rpx;
+  gap: 28rpx;
 }
 
 .edit-stock-label {
-  font-size: 28rpx;
-  color: #333;
+  font-size: 30rpx;
+  color: $ss-text-color;
+  font-weight: 500;
 }
 
 .edit-quantity {
   display: flex;
   align-items: center;
-  gap: 24rpx;
+  gap: 28rpx;
 }
 
 .edit-qty-btn {
-  width: 72rpx;
-  height: 72rpx;
+  width: 80rpx;
+  height: 80rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f5f5f5;
-  border-radius: 12rpx;
+  background: $ss-bg-cream;
+  border-radius: $ss-radius-md;
+  border: 1rpx solid rgba(196, 164, 107, 0.2);
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.95);
+  }
 
   text {
-    font-size: 40rpx;
-    color: #333;
+    font-size: 44rpx;
+    color: $ss-primary-color;
   }
 
   &.disabled {
@@ -1061,28 +1172,33 @@ function goBack() {
 }
 
 .edit-qty-input {
-  width: 160rpx;
-  height: 72rpx;
+  width: 180rpx;
+  height: 80rpx;
   text-align: center;
-  font-size: 36rpx;
-  font-weight: 600;
-  border: 2rpx solid #ddd;
-  border-radius: 12rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: $ss-primary-color;
+  border: 2rpx solid rgba(196, 164, 107, 0.3);
+  border-radius: $ss-radius-md;
+  background: $ss-bg-white;
 }
 
 .edit-hint {
   margin-top: 24rpx;
   text-align: center;
+  padding: 16rpx 24rpx;
+  background: linear-gradient(135deg, rgba(196, 164, 107, 0.1) 0%, rgba(196, 164, 107, 0.05) 100%);
+  border-radius: $ss-radius-md;
 
   text {
     font-size: 24rpx;
-    color: #e67e22;
+    color: $ss-primary-color;
   }
 }
 
 // 批量设置弹窗
 .batch-modal {
-  width: 650rpx;
+  width: 670rpx;
   max-height: 80vh;
 
   .modal__body {
@@ -1092,14 +1208,25 @@ function goBack() {
 }
 
 .batch-section {
-  margin-bottom: 24rpx;
+  margin-bottom: 28rpx;
 }
 
 .batch-section-title {
   font-size: 28rpx;
-  color: #333;
-  font-weight: 500;
+  color: $ss-text-color;
+  font-weight: 600;
   margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+
+  &::before {
+    content: '';
+    width: 6rpx;
+    height: 24rpx;
+    background: $ss-gradient-primary;
+    border-radius: 3rpx;
+    margin-right: 12rpx;
+  }
 }
 
 .batch-dates {
@@ -1112,24 +1239,36 @@ function goBack() {
   display: flex;
   align-items: center;
   gap: 12rpx;
-  padding: 16rpx 24rpx;
-  background-color: #f5f5f5;
-  border-radius: 8rpx;
+  padding: 18rpx 28rpx;
+  background: $ss-bg-cream;
+  border-radius: $ss-radius-md;
+  border: 1rpx solid rgba(196, 164, 107, 0.2);
+  transition: all 0.2s ease;
 
   &.selected {
-    background-color: #fef5e7;
+    background: linear-gradient(
+      135deg,
+      rgba(196, 164, 107, 0.15) 0%,
+      rgba(196, 164, 107, 0.1) 100%
+    );
+    border-color: $ss-primary-color;
   }
 
   .date-label {
-    font-size: 26rpx;
-    color: #333;
+    font-size: 28rpx;
+    color: $ss-text-color;
   }
 }
 
 .batch-divider {
-  height: 2rpx;
-  background-color: #f5f5f5;
-  margin: 24rpx 0;
+  height: 1rpx;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(196, 164, 107, 0.3) 50%,
+    transparent 100%
+  );
+  margin: 28rpx 0;
 }
 
 .batch-products {
@@ -1142,11 +1281,14 @@ function goBack() {
   display: flex;
   align-items: center;
   gap: 16rpx;
+  padding: 16rpx;
+  background: rgba(196, 164, 107, 0.05);
+  border-radius: $ss-radius-md;
 
   .product-label {
     flex: 1;
     font-size: 28rpx;
-    color: #333;
+    color: $ss-text-color;
   }
 
   .batch-qty-input {
@@ -1156,43 +1298,48 @@ function goBack() {
 
     input {
       width: 100rpx;
-      height: 56rpx;
+      height: 60rpx;
       text-align: center;
       font-size: 28rpx;
-      border: 2rpx solid #ddd;
-      border-radius: 8rpx;
+      font-weight: 500;
+      border: 1rpx solid rgba(196, 164, 107, 0.3);
+      border-radius: $ss-radius-sm;
+      background: $ss-bg-white;
+      color: $ss-primary-color;
 
       &:disabled {
-        background-color: #f5f5f5;
-        color: #999;
+        background: $ss-bg-cream;
+        color: $ss-text-placeholder;
       }
     }
 
     .qty-unit {
       font-size: 24rpx;
-      color: #666;
+      color: $ss-text-secondary;
     }
   }
 }
 
 .checkbox {
-  width: 40rpx;
-  height: 40rpx;
-  border: 2rpx solid #ddd;
-  border-radius: 8rpx;
+  width: 44rpx;
+  height: 44rpx;
+  border: 2rpx solid rgba(196, 164, 107, 0.4);
+  border-radius: $ss-radius-sm;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: all 0.2s ease;
 
   text {
-    font-size: 24rpx;
-    color: #fff;
+    font-size: 26rpx;
+    color: $ss-text-white;
   }
 
   &.checked {
-    background-color: #8b5a2b;
-    border-color: #8b5a2b;
+    background: $ss-gradient-primary;
+    border-color: $ss-primary-color;
+    box-shadow: 0 2rpx 8rpx rgba(196, 164, 107, 0.3);
   }
 }
 </style>

@@ -45,11 +45,17 @@
       <view class="overview-card">
         <view class="overview-row">
           <view class="overview-item">
-            <text class="overview-value">156<text class="unit">张</text></text>
+            <text class="overview-value">
+              156
+              <text class="unit">张</text>
+            </text>
             <text class="overview-label">优惠券发放</text>
           </view>
           <view class="overview-item">
-            <text class="overview-value">89<text class="unit">张</text></text>
+            <text class="overview-value">
+              89
+              <text class="unit">张</text>
+            </text>
             <text class="overview-label">优惠券使用</text>
           </view>
         </view>
@@ -76,19 +82,19 @@
         </view>
       </view>
 
-      <view v-if="activeActivities.length === 0" class="empty-state">
-        <text class="empty-text">暂无进行中的活动</text>
-        <view class="empty-btn" @tap="goToActivity">
-          <text>去创建活动</text>
-        </view>
+      <view v-if="activeActivities.length === 0" class="empty-wrapper">
+        <SsEmpty
+          type="default"
+          text="暂无进行中的活动"
+          hint="创建营销活动吸引更多顾客"
+          :show-action="true"
+          action-text="去创建活动"
+          @action="goToActivity"
+        />
       </view>
 
       <view v-else class="activity-list">
-        <view
-          v-for="activity in activeActivities"
-          :key="activity.id"
-          class="activity-card"
-        >
+        <view v-for="activity in activeActivities" :key="activity.id" class="activity-card">
           <view class="activity-header">
             <view class="activity-title-row">
               <text class="activity-icon">🎉</text>
@@ -144,27 +150,34 @@
       <view class="coupon-overview">
         <view class="coupon-summary">
           <text class="coupon-icon">📋</text>
-          <text class="coupon-summary-text">当前有效优惠券 <text class="coupon-count">{{ activeCoupons.length }}</text> 张</text>
+          <text class="coupon-summary-text">
+            当前有效优惠券
+            <text class="coupon-count">{{ activeCoupons.length }}</text>
+            张
+          </text>
         </view>
 
-        <view v-if="activeCoupons.length === 0" class="empty-coupon">
-          <text>暂无有效优惠券</text>
+        <view v-if="activeCoupons.length === 0" class="empty-wrapper-small">
+          <SsEmpty type="default" text="暂无有效优惠券" hint="点击右上角创建优惠券" />
         </view>
 
         <view v-else class="coupon-list">
-          <view
-            v-for="coupon in activeCoupons"
-            :key="coupon.id"
-            class="coupon-item"
-          >
+          <view v-for="coupon in activeCoupons" :key="coupon.id" class="coupon-item">
             <view class="coupon-info">
               <text class="coupon-name">{{ coupon.name }}</text>
               <text class="coupon-rule">{{ coupon.rule }}</text>
             </view>
             <view class="coupon-stats">
-              <text class="coupon-issued">已领取 <text class="num">{{ coupon.issuedCount }}</text>/{{ coupon.totalCount }}</text>
+              <text class="coupon-issued">
+                已领取
+                <text class="num">{{ coupon.issuedCount }}</text>
+                /{{ coupon.totalCount }}
+              </text>
               <view class="progress-bar">
-                <view class="progress-fill" :style="{ width: (coupon.issuedCount / coupon.totalCount * 100) + '%' }"></view>
+                <view
+                  class="progress-fill"
+                  :style="{ width: (coupon.issuedCount / coupon.totalCount) * 100 + '%' }"
+                ></view>
               </view>
             </view>
           </view>
@@ -188,88 +201,113 @@
         </view>
         <scroll-view class="modal__body" scroll-y>
           <view class="form-content">
-          <view class="form-section">
-            <text class="form-section-title">基本信息</text>
-            <view class="form-item">
-              <text class="form-label">优惠券名称</text>
-              <input class="form-input" v-model="newCoupon.name" placeholder="请输入优惠券名称" />
+            <view class="form-section">
+              <text class="form-section-title">基本信息</text>
+              <view class="form-item">
+                <text class="form-label">优惠券名称</text>
+                <input v-model="newCoupon.name" class="form-input" placeholder="请输入优惠券名称" />
+              </view>
+              <view class="form-item">
+                <text class="form-label">优惠类型</text>
+                <view class="form-options">
+                  <view
+                    v-for="type in couponTypes"
+                    :key="type.value"
+                    class="form-option"
+                    :class="{ selected: newCoupon.type === type.value }"
+                    @tap="newCoupon.type = type.value"
+                  >
+                    <text>{{ type.label }}</text>
+                  </view>
+                </view>
+              </view>
+              <view class="form-item">
+                <text class="form-label">
+                  {{ newCoupon.type === 'percent' ? '折扣率' : '优惠金额' }}
+                </text>
+                <view class="form-input-group">
+                  <text v-if="newCoupon.type !== 'percent'" class="input-prefix">¥</text>
+                  <input
+                    v-model="newCoupon.value"
+                    class="form-input"
+                    type="number"
+                    :placeholder="newCoupon.type === 'percent' ? '如85表示8.5折' : '请输入金额'"
+                  />
+                  <text v-if="newCoupon.type === 'percent'" class="input-suffix">%</text>
+                </view>
+              </view>
+              <view class="form-item">
+                <text class="form-label">使用门槛</text>
+                <view class="form-input-group">
+                  <text class="input-prefix">满 ¥</text>
+                  <input
+                    v-model="newCoupon.minAmount"
+                    class="form-input"
+                    type="number"
+                    placeholder="0"
+                  />
+                  <text class="input-suffix">可用</text>
+                </view>
+              </view>
             </view>
-            <view class="form-item">
-              <text class="form-label">优惠类型</text>
-              <view class="form-options">
-                <view
-                  v-for="type in couponTypes"
-                  :key="type.value"
-                  class="form-option"
-                  :class="{ selected: newCoupon.type === type.value }"
-                  @tap="newCoupon.type = type.value"
+
+            <view class="form-section">
+              <text class="form-section-title">发放设置</text>
+              <view class="form-item">
+                <text class="form-label">发放总量</text>
+                <view class="form-input-group">
+                  <input
+                    v-model="newCoupon.totalCount"
+                    class="form-input"
+                    type="number"
+                    placeholder="100"
+                  />
+                  <text class="input-suffix">张</text>
+                </view>
+              </view>
+              <view class="form-item">
+                <text class="form-label">每人限领</text>
+                <view class="form-input-group">
+                  <input
+                    v-model="newCoupon.limitPerUser"
+                    class="form-input"
+                    type="number"
+                    placeholder="1"
+                  />
+                  <text class="input-suffix">张</text>
+                </view>
+              </view>
+            </view>
+
+            <view class="form-section">
+              <text class="form-section-title">有效期</text>
+              <view class="form-item">
+                <text class="form-label">开始日期</text>
+                <picker
+                  mode="date"
+                  :value="newCoupon.startDate"
+                  @change="e => (newCoupon.startDate = e.detail.value)"
                 >
-                  <text>{{ type.label }}</text>
-                </view>
+                  <view class="form-picker">
+                    <text>{{ newCoupon.startDate || '请选择' }}</text>
+                    <text class="picker-arrow">›</text>
+                  </view>
+                </picker>
+              </view>
+              <view class="form-item">
+                <text class="form-label">结束日期</text>
+                <picker
+                  mode="date"
+                  :value="newCoupon.endDate"
+                  @change="e => (newCoupon.endDate = e.detail.value)"
+                >
+                  <view class="form-picker">
+                    <text>{{ newCoupon.endDate || '请选择' }}</text>
+                    <text class="picker-arrow">›</text>
+                  </view>
+                </picker>
               </view>
             </view>
-            <view class="form-item">
-              <text class="form-label">{{ newCoupon.type === 'percent' ? '折扣率' : '优惠金额' }}</text>
-              <view class="form-input-group">
-                <text v-if="newCoupon.type !== 'percent'" class="input-prefix">¥</text>
-                <input
-                  class="form-input"
-                  type="number"
-                  v-model="newCoupon.value"
-                  :placeholder="newCoupon.type === 'percent' ? '如85表示8.5折' : '请输入金额'"
-                />
-                <text v-if="newCoupon.type === 'percent'" class="input-suffix">%</text>
-              </view>
-            </view>
-            <view class="form-item">
-              <text class="form-label">使用门槛</text>
-              <view class="form-input-group">
-                <text class="input-prefix">满 ¥</text>
-                <input class="form-input" type="number" v-model="newCoupon.minAmount" placeholder="0" />
-                <text class="input-suffix">可用</text>
-              </view>
-            </view>
-          </view>
-
-          <view class="form-section">
-            <text class="form-section-title">发放设置</text>
-            <view class="form-item">
-              <text class="form-label">发放总量</text>
-              <view class="form-input-group">
-                <input class="form-input" type="number" v-model="newCoupon.totalCount" placeholder="100" />
-                <text class="input-suffix">张</text>
-              </view>
-            </view>
-            <view class="form-item">
-              <text class="form-label">每人限领</text>
-              <view class="form-input-group">
-                <input class="form-input" type="number" v-model="newCoupon.limitPerUser" placeholder="1" />
-                <text class="input-suffix">张</text>
-              </view>
-            </view>
-          </view>
-
-          <view class="form-section">
-            <text class="form-section-title">有效期</text>
-            <view class="form-item">
-              <text class="form-label">开始日期</text>
-              <picker mode="date" :value="newCoupon.startDate" @change="e => newCoupon.startDate = e.detail.value">
-                <view class="form-picker">
-                  <text>{{ newCoupon.startDate || '请选择' }}</text>
-                  <text class="picker-arrow">›</text>
-                </view>
-              </picker>
-            </view>
-            <view class="form-item">
-              <text class="form-label">结束日期</text>
-              <picker mode="date" :value="newCoupon.endDate" @change="e => newCoupon.endDate = e.detail.value">
-                <view class="form-picker">
-                  <text>{{ newCoupon.endDate || '请选择' }}</text>
-                  <text class="picker-arrow">›</text>
-                </view>
-              </picker>
-            </view>
-          </view>
           </view>
         </scroll-view>
         <view class="modal__footer">
@@ -287,6 +325,20 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
+import SsEmpty from '@/components/common/Empty/index.vue'
+
+// 类型定义
+interface Activity {
+  id: string
+  name: string
+  rule: string
+  startDate: string
+  endDate: string
+  status: string
+  orderCount: number
+  discountAmount: number
+  salesAmount: number
+}
 
 // Mock数据 - 进行中的活动
 const activeActivities = ref([
@@ -374,19 +426,19 @@ function goToAnalysis() {
 }
 
 // 活动操作
-function viewActivityData(activity: any) {
+function viewActivityData(activity: Activity) {
   uni.showToast({ title: `查看${activity.name}数据`, icon: 'none' })
 }
 
-function editActivity(activity: any) {
+function editActivity(activity: Activity) {
   uni.showToast({ title: `编辑${activity.name}`, icon: 'none' })
 }
 
-function stopActivity(activity: any) {
+function stopActivity(activity: Activity) {
   uni.showModal({
     title: '确认终止',
     content: `确定要终止"${activity.name}"活动吗？`,
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         uni.showToast({ title: '活动已终止', icon: 'success' })
       }
@@ -449,7 +501,7 @@ function saveCoupon() {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: $ss-bg-color;
   padding-bottom: 40rpx;
 }
 
@@ -457,22 +509,24 @@ function saveCoupon() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 88rpx 32rpx 32rpx;
-  background-color: #fff;
+  padding: env(safe-area-inset-top) 32rpx 32rpx;
+  padding-top: calc(env(safe-area-inset-top) + 20rpx);
+  background: linear-gradient(180deg, $ss-bg-white 0%, $ss-bg-cream 100%);
 
   &__left {
     width: 60rpx;
 
     .back-icon {
-      font-size: 48rpx;
-      color: #333;
+      font-size: 44rpx;
+      color: $ss-primary-color;
+      font-weight: 500;
     }
   }
 
   &__title {
     font-size: 36rpx;
     font-weight: 600;
-    color: #333;
+    color: $ss-text-color;
   }
 
   &__right {
@@ -484,11 +538,12 @@ function saveCoupon() {
 .entry-grid {
   display: flex;
   flex-wrap: wrap;
-  background-color: #fff;
-  padding: 24rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  padding: 28rpx;
   margin: 24rpx 32rpx;
-  border-radius: 16rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
 .entry-item {
@@ -496,42 +551,49 @@ function saveCoupon() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24rpx 0;
+  padding: 28rpx 0;
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
 }
 
 .entry-icon {
-  width: 88rpx;
-  height: 88rpx;
+  width: 96rpx;
+  height: 96rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 20rpx;
+  border-radius: $ss-radius-lg;
   margin-bottom: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.15);
 
   text {
-    font-size: 40rpx;
+    font-size: 44rpx;
   }
 
   &.coupon {
-    background-color: #fff3e0;
+    background: linear-gradient(135deg, rgba(196, 164, 107, 0.2) 0%, rgba(196, 164, 107, 0.1) 100%);
   }
 
   &.activity {
-    background-color: #e8f5e9;
+    background: linear-gradient(135deg, rgba(107, 142, 91, 0.2) 0%, rgba(107, 142, 91, 0.1) 100%);
   }
 
   &.invite {
-    background-color: #e3f2fd;
+    background: linear-gradient(135deg, rgba(91, 138, 196, 0.2) 0%, rgba(91, 138, 196, 0.1) 100%);
   }
 
   &.analysis {
-    background-color: #fce4ec;
+    background: linear-gradient(135deg, rgba(193, 122, 110, 0.2) 0%, rgba(193, 122, 110, 0.1) 100%);
   }
 }
 
 .entry-label {
-  font-size: 26rpx;
-  color: #333;
+  font-size: 28rpx;
+  color: $ss-text-color;
+  font-weight: 500;
 }
 
 // 区块
@@ -547,24 +609,36 @@ function saveCoupon() {
 }
 
 .section-title {
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 600;
-  color: #333;
+  color: $ss-text-color;
+  display: flex;
+  align-items: center;
+
+  &::before {
+    content: '';
+    width: 6rpx;
+    height: 28rpx;
+    background: $ss-gradient-primary;
+    border-radius: 3rpx;
+    margin-right: 16rpx;
+  }
 }
 
 .section-date {
   font-size: 24rpx;
-  color: #999;
+  color: $ss-text-secondary;
 }
 
 .section-action {
   display: flex;
   align-items: center;
-  gap: 4rpx;
+  gap: 6rpx;
 
   text {
     font-size: 26rpx;
-    color: #8b5a2b;
+    color: $ss-primary-color;
+    font-weight: 500;
   }
 
   .arrow {
@@ -574,19 +648,20 @@ function saveCoupon() {
 
 // 营销概览卡片
 .overview-card {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  padding: 28rpx;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
 .overview-row {
   display: flex;
 
   &:first-child {
-    margin-bottom: 24rpx;
-    padding-bottom: 24rpx;
-    border-bottom: 2rpx solid #f5f5f5;
+    margin-bottom: 28rpx;
+    padding-bottom: 28rpx;
+    border-bottom: 1rpx dashed rgba(196, 164, 107, 0.2);
   }
 }
 
@@ -595,60 +670,41 @@ function saveCoupon() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8rpx;
+  gap: 12rpx;
 }
 
 .overview-value {
-  font-size: 40rpx;
-  font-weight: 600;
-  color: #333;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: $ss-text-color;
 
   .unit {
     font-size: 24rpx;
     font-weight: 400;
-    color: #666;
+    color: $ss-text-secondary;
     margin-left: 4rpx;
   }
 
   &.price {
-    color: #8b5a2b;
+    color: $ss-primary-color;
   }
 
   &.highlight {
-    color: #e67e22;
+    color: #d4a574;
   }
 }
 
 .overview-label {
   font-size: 24rpx;
-  color: #999;
+  color: $ss-text-secondary;
 }
 
 // 空状态
-.empty-state {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 60rpx 24rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24rpx;
-}
-
-.empty-text {
-  font-size: 28rpx;
-  color: #999;
-}
-
-.empty-btn {
-  padding: 16rpx 40rpx;
-  background-color: #8b5a2b;
-  border-radius: 8rpx;
-
-  text {
-    font-size: 26rpx;
-    color: #fff;
-  }
+.empty-wrapper {
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  padding: 48rpx 24rpx;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
 // 活动列表
@@ -659,17 +715,18 @@ function saveCoupon() {
 }
 
 .activity-card {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  padding: 28rpx;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
 .activity-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12rpx;
+  margin-bottom: 16rpx;
 }
 
 .activity-title-row {
@@ -679,66 +736,72 @@ function saveCoupon() {
 }
 
 .activity-icon {
-  font-size: 32rpx;
+  font-size: 36rpx;
 }
 
 .activity-name {
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 600;
-  color: #333;
+  color: $ss-text-color;
 }
 
 .activity-tag {
-  padding: 6rpx 16rpx;
-  border-radius: 6rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  font-weight: 500;
 
   text {
     font-size: 22rpx;
   }
 
   &.active {
-    background-color: #e8f5e9;
+    background: linear-gradient(135deg, rgba(107, 142, 91, 0.15) 0%, rgba(107, 142, 91, 0.1) 100%);
 
     text {
-      color: #27ae60;
+      color: #6b8e5b;
     }
   }
 
   &.pending {
-    background-color: #fff3e0;
+    background: linear-gradient(
+      135deg,
+      rgba(196, 164, 107, 0.15) 0%,
+      rgba(196, 164, 107, 0.1) 100%
+    );
 
     text {
-      color: #e67e22;
+      color: $ss-primary-color;
     }
   }
 
-  &.ended, &.stopped {
-    background-color: #f5f5f5;
+  &.ended,
+  &.stopped {
+    background: rgba(153, 153, 153, 0.1);
 
     text {
-      color: #999;
+      color: $ss-text-placeholder;
     }
   }
 }
 
 .activity-rule {
-  font-size: 28rpx;
-  color: #8b5a2b;
-  font-weight: 500;
+  font-size: 30rpx;
+  color: $ss-primary-color;
+  font-weight: 600;
   margin-bottom: 8rpx;
 }
 
 .activity-time {
   font-size: 24rpx;
-  color: #999;
+  color: $ss-text-secondary;
   margin-bottom: 20rpx;
 }
 
 .activity-stats {
   display: flex;
-  background-color: #faf8f5;
-  border-radius: 12rpx;
-  padding: 20rpx;
+  background: linear-gradient(135deg, $ss-bg-cream 0%, rgba(196, 164, 107, 0.1) 100%);
+  border-radius: $ss-radius-md;
+  padding: 24rpx;
   margin-bottom: 20rpx;
 }
 
@@ -747,92 +810,94 @@ function saveCoupon() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
 }
 
 .stat-label {
   font-size: 22rpx;
-  color: #999;
+  color: $ss-text-secondary;
 }
 
 .stat-value {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #333;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: $ss-text-color;
 
   &.highlight {
-    color: #e67e22;
+    color: $ss-primary-color;
   }
 }
 
 .activity-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 20rpx;
+  gap: 16rpx;
 }
 
 .action-btn {
-  padding: 12rpx 28rpx;
-  background-color: #f5f5f5;
-  border-radius: 8rpx;
+  padding: 14rpx 28rpx;
+  background: $ss-bg-cream;
+  border-radius: 32rpx;
+  border: 1rpx solid rgba(196, 164, 107, 0.2);
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
 
   text {
     font-size: 24rpx;
-    color: #666;
+    color: $ss-text-secondary;
+    font-weight: 500;
   }
 
   &.danger {
     text {
-      color: #e74c3c;
+      color: #c17a6e;
     }
   }
 }
 
 // 优惠券概览
 .coupon-overview {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  padding: 28rpx;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
 .coupon-summary {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 16rpx;
   margin-bottom: 24rpx;
   padding-bottom: 24rpx;
-  border-bottom: 2rpx solid #f5f5f5;
+  border-bottom: 1rpx dashed rgba(196, 164, 107, 0.2);
 }
 
 .coupon-icon {
-  font-size: 32rpx;
+  font-size: 36rpx;
 }
 
 .coupon-summary-text {
   font-size: 28rpx;
-  color: #333;
+  color: $ss-text-color;
 
   .coupon-count {
-    font-weight: 600;
-    color: #8b5a2b;
+    font-weight: 700;
+    color: $ss-primary-color;
   }
 }
 
-.empty-coupon {
+.empty-wrapper-small {
   padding: 40rpx 0;
-  text-align: center;
-
-  text {
-    font-size: 26rpx;
-    color: #999;
-  }
 }
 
 .coupon-list {
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 16rpx;
   margin-bottom: 24rpx;
 }
 
@@ -840,8 +905,9 @@ function saveCoupon() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16rpx 0;
-  border-bottom: 2rpx solid #f5f5f5;
+  padding: 20rpx;
+  background: rgba(196, 164, 107, 0.05);
+  border-radius: $ss-radius-md;
 
   &:last-child {
     border-bottom: none;
@@ -855,15 +921,15 @@ function saveCoupon() {
 
 .coupon-name {
   font-size: 28rpx;
-  color: #333;
-  font-weight: 500;
+  color: $ss-text-color;
+  font-weight: 600;
   display: block;
-  margin-bottom: 6rpx;
+  margin-bottom: 8rpx;
 }
 
 .coupon-rule {
   font-size: 22rpx;
-  color: #999;
+  color: $ss-text-secondary;
 }
 
 .coupon-stats {
@@ -872,28 +938,28 @@ function saveCoupon() {
 
 .coupon-issued {
   font-size: 22rpx;
-  color: #666;
+  color: $ss-text-secondary;
   display: block;
-  margin-bottom: 8rpx;
+  margin-bottom: 10rpx;
 
   .num {
-    color: #8b5a2b;
-    font-weight: 500;
+    color: $ss-primary-color;
+    font-weight: 600;
   }
 }
 
 .progress-bar {
   width: 120rpx;
-  height: 8rpx;
-  background-color: #f0f0f0;
-  border-radius: 4rpx;
+  height: 10rpx;
+  background: rgba(196, 164, 107, 0.15);
+  border-radius: 5rpx;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background-color: #8b5a2b;
-  border-radius: 4rpx;
+  background: $ss-gradient-primary;
+  border-radius: 5rpx;
   transition: width 0.3s;
 }
 
@@ -901,20 +967,28 @@ function saveCoupon() {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
-  padding: 20rpx;
-  background-color: #faf8f5;
-  border-radius: 12rpx;
-  margin-top: 16rpx;
+  gap: 12rpx;
+  padding: 24rpx;
+  background: linear-gradient(135deg, $ss-bg-cream 0%, rgba(196, 164, 107, 0.15) 100%);
+  border-radius: $ss-radius-md;
+  margin-top: 20rpx;
+  border: 1rpx dashed rgba(196, 164, 107, 0.3);
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
 
   .plus {
-    font-size: 32rpx;
-    color: #8b5a2b;
+    font-size: 36rpx;
+    color: $ss-primary-color;
+    font-weight: 300;
   }
 
   text {
     font-size: 28rpx;
-    color: #8b5a2b;
+    color: $ss-primary-color;
+    font-weight: 500;
   }
 }
 
@@ -935,37 +1009,41 @@ function saveCoupon() {
 .modal {
   width: 680rpx;
   max-height: 80vh;
-  background-color: #fff;
-  border-radius: 24rpx;
+  background: linear-gradient(180deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.15);
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 32rpx;
-    border-bottom: 2rpx solid #f5f5f5;
+    border-bottom: 1rpx solid rgba(196, 164, 107, 0.15);
     flex-shrink: 0;
+    background: $ss-bg-white;
   }
 
   &__title {
-    font-size: 32rpx;
+    font-size: 34rpx;
     font-weight: 600;
-    color: #333;
+    color: $ss-text-color;
   }
 
   &__close {
-    width: 48rpx;
-    height: 48rpx;
+    width: 52rpx;
+    height: 52rpx;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: rgba(196, 164, 107, 0.1);
+    border-radius: 50%;
 
     text {
-      font-size: 40rpx;
-      color: #999;
+      font-size: 36rpx;
+      color: $ss-text-secondary;
     }
   }
 
@@ -977,8 +1055,11 @@ function saveCoupon() {
 
   &__footer {
     display: flex;
-    border-top: 2rpx solid #f5f5f5;
+    gap: 24rpx;
+    padding: 24rpx 32rpx;
+    border-top: 1rpx solid rgba(196, 164, 107, 0.1);
     flex-shrink: 0;
+    background: $ss-bg-white;
   }
 }
 
@@ -988,25 +1069,35 @@ function saveCoupon() {
 
 .modal-btn {
   flex: 1;
-  padding: 28rpx;
+  padding: 24rpx;
   text-align: center;
+  border-radius: 40rpx;
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
 
   text {
     font-size: 30rpx;
+    font-weight: 500;
   }
 
   &.cancel {
-    border-right: 2rpx solid #f5f5f5;
+    background: $ss-bg-cream;
+    border: 1rpx solid rgba(196, 164, 107, 0.3);
 
     text {
-      color: #666;
+      color: $ss-text-secondary;
     }
   }
 
   &.confirm {
+    background: $ss-gradient-primary;
+    box-shadow: 0 4rpx 16rpx rgba(196, 164, 107, 0.4);
+
     text {
-      color: #8b5a2b;
-      font-weight: 500;
+      color: $ss-text-white;
     }
   }
 }
@@ -1027,9 +1118,19 @@ function saveCoupon() {
 .form-section-title {
   font-size: 28rpx;
   font-weight: 600;
-  color: #333;
+  color: $ss-text-color;
   margin-bottom: 20rpx;
-  display: block;
+  display: flex;
+  align-items: center;
+
+  &::before {
+    content: '';
+    width: 6rpx;
+    height: 24rpx;
+    background: $ss-gradient-primary;
+    border-radius: 3rpx;
+    margin-right: 12rpx;
+  }
 }
 
 .form-item {
@@ -1038,30 +1139,33 @@ function saveCoupon() {
 
 .form-label {
   font-size: 26rpx;
-  color: #666;
+  color: $ss-text-secondary;
   margin-bottom: 12rpx;
   display: block;
 }
 
 .form-input {
   width: 100%;
-  height: 80rpx;
+  height: 84rpx;
   padding: 0 24rpx;
-  background-color: #f5f5f5;
-  border-radius: 12rpx;
+  background: $ss-bg-white;
+  border-radius: $ss-radius-md;
   font-size: 28rpx;
   box-sizing: border-box;
+  border: 1rpx solid rgba(196, 164, 107, 0.2);
+  color: $ss-text-color;
 }
 
 .form-input-group {
   display: flex;
   align-items: center;
-  background-color: #f5f5f5;
-  border-radius: 12rpx;
+  background: $ss-bg-white;
+  border-radius: $ss-radius-md;
   padding: 0 20rpx;
-  height: 80rpx;
+  height: 84rpx;
   box-sizing: border-box;
   width: 100%;
+  border: 1rpx solid rgba(196, 164, 107, 0.2);
 
   .form-input {
     flex: 1;
@@ -1070,11 +1174,12 @@ function saveCoupon() {
     padding: 0 8rpx;
     height: 100%;
     box-sizing: border-box;
+    border: none;
   }
 
   .input-prefix {
     font-size: 26rpx;
-    color: #666;
+    color: $ss-text-secondary;
     flex-shrink: 0;
     white-space: nowrap;
     margin-right: 4rpx;
@@ -1082,7 +1187,7 @@ function saveCoupon() {
 
   .input-suffix {
     font-size: 26rpx;
-    color: #666;
+    color: $ss-text-secondary;
     flex-shrink: 0;
     white-space: nowrap;
     margin-left: 4rpx;
@@ -1097,24 +1202,29 @@ function saveCoupon() {
 .form-option {
   flex: 1;
   padding: 20rpx 12rpx;
-  background-color: #f5f5f5;
-  border-radius: 12rpx;
+  background: $ss-bg-cream;
+  border-radius: $ss-radius-md;
   text-align: center;
   border: 2rpx solid transparent;
   box-sizing: border-box;
+  transition: all 0.2s ease;
 
   text {
     font-size: 26rpx;
-    color: #666;
+    color: $ss-text-secondary;
   }
 
   &.selected {
-    background-color: #fef5e7;
-    border-color: #8b5a2b;
+    background: linear-gradient(
+      135deg,
+      rgba(196, 164, 107, 0.15) 0%,
+      rgba(196, 164, 107, 0.1) 100%
+    );
+    border-color: $ss-primary-color;
 
     text {
-      color: #8b5a2b;
-      font-weight: 500;
+      color: $ss-primary-color;
+      font-weight: 600;
     }
   }
 }
@@ -1123,20 +1233,21 @@ function saveCoupon() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 80rpx;
+  height: 84rpx;
   padding: 0 24rpx;
-  background-color: #f5f5f5;
-  border-radius: 12rpx;
+  background: $ss-bg-white;
+  border-radius: $ss-radius-md;
   box-sizing: border-box;
+  border: 1rpx solid rgba(196, 164, 107, 0.2);
 
   text {
     font-size: 28rpx;
-    color: #333;
+    color: $ss-text-color;
   }
 
   .picker-arrow {
     font-size: 28rpx;
-    color: #999;
+    color: $ss-primary-color;
   }
 }
 </style>

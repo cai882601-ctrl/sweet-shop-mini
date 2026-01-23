@@ -19,62 +19,125 @@
 
 // ==================== 变量清单 ====================
 
-// 品牌色
-// $ss-primary-color    主色 - 焦糖棕 #8B4513
-// $ss-primary-light    主色浅 #A0522D
-// $ss-primary-dark     主色深 #6B3410
+// 【新版品牌色系】奶油白+焦糖色主题
 
-// 背景色
-// $ss-bg-color         页面背景 - 奶油色 #FAF8F5
-// $ss-bg-white         白色背景 #FFFFFF
-// $ss-bg-card          卡片背景 #FFFFFF
+// 主色调
+// $ss-primary-color       主色 - 焦糖色 #C4A46B（品牌主色）
+// $ss-primary-light       浅焦糖色 #E8D5B7
+// $ss-primary-dark        深焦糖色 #A8905B
+
+// 强调色
+// $ss-accent-color        强调色 - 巧克力色 #5D4037
+// $ss-accent-light        浅巧克力色 #8B5A3C
+
+// 背景色系
+// $ss-bg-color            页面背景 - 奶油白 #FDF8F3
+// $ss-bg-cream            卡片背景 - 奶油色 #F5EDE4
+// $ss-bg-white            纯白色背景 #FFFFFF
+// $ss-bg-card             卡片背景（纯白）#FFFFFF
 
 // 文字色
-// $ss-text-color       主文字 #333333
-// $ss-text-secondary   次要文字 #666666
-// $ss-text-placeholder 提示文字 #999999
-// $ss-text-white       白色文字 #FFFFFF
+// $ss-text-color          主文字 #333333
+// $ss-text-secondary      次要文字 #666666
+// $ss-text-tertiary       辅助文字 #999999
+// $ss-text-placeholder    提示文字 #999999
+// $ss-text-white          白色文字 #FFFFFF
+// $ss-text-primary        主题色文字（焦糖色）
+// $ss-text-accent         强调色文字（巧克力色）
 
 // 边框色
-// $ss-border-color     边框色 #F0F0F0
-// $ss-border-light     浅边框 #F5F5F5
+// $ss-border-color        边框色（浅焦糖）#E8D5B7
+// $ss-border-light        浅边框 #F5F5F5
+// $ss-border-base         基础边框 #E0E0E0
 
 // 功能色
-// $ss-success-color    成功 #52C41A
-// $ss-warning-color    警告 #FAAD14
-// $ss-error-color      错误 #FF4D4F
-// $ss-info-color       信息 #1890FF
+// $ss-success-color       成功 #52C41A
+// $ss-warning-color       警告 #FAAD14
+// $ss-error-color         错误 #FF4D4F
+// $ss-info-color          信息 #1890FF
 
 // 库存状态色
-// $ss-stock-normal     库存充足 #52C41A
-// $ss-stock-low        库存紧张 #FAAD14
-// $ss-stock-empty      售罄 #999999
+// $ss-stock-normal        库存充足 #52C41A
+// $ss-stock-low           库存紧张 #FAAD14
+// $ss-stock-empty         售罄 #999999
 
 // 字体大小
-// $ss-font-xs          22rpx
-// $ss-font-sm          24rpx
-// $ss-font-base        28rpx
-// $ss-font-md          30rpx
-// $ss-font-lg          32rpx
-// $ss-font-xl          36rpx
-// $ss-font-xxl         48rpx
+// $ss-font-xs             22rpx
+// $ss-font-sm             24rpx
+// $ss-font-base           28rpx
+// $ss-font-md             30rpx
+// $ss-font-lg             32rpx
+// $ss-font-xl             36rpx
+// $ss-font-xxl            48rpx
 
 // 圆角
-// $ss-radius-sm        8rpx
-// $ss-radius-base      12rpx
-// $ss-radius-md        16rpx
-// $ss-radius-lg        24rpx
-// $ss-radius-full      9999rpx
+// $ss-radius-sm           8rpx
+// $ss-radius-base         12rpx
+// $ss-radius-md           16rpx
+// $ss-radius-lg           24rpx
+// $ss-radius-xl           32rpx
+// $ss-radius-full         9999rpx
 
 // 间距
-// $ss-spacing-xs       8rpx
-// $ss-spacing-sm       12rpx
-// $ss-spacing-base     16rpx
-// $ss-spacing-md       24rpx
-// $ss-spacing-lg       32rpx
-// $ss-spacing-xl       48rpx
+// $ss-spacing-xs          8rpx
+// $ss-spacing-sm          12rpx
+// $ss-spacing-base        16rpx
+// $ss-spacing-md          24rpx
+// $ss-spacing-lg          32rpx
+// $ss-spacing-xl          48rpx
 
 // 阴影
-// $ss-shadow-sm        0 2rpx 8rpx rgba(0, 0, 0, 0.04)
-// $ss-shadow-base      0 4rpx 16rpx rgba(0, 0, 0, 0.08)
-// $ss-shadow-lg        0 8rpx 24rpx rgba(0, 0, 0, 0.12)
+// $ss-shadow-sm           0 2rpx 8rpx rgba(0, 0, 0, 0.04)
+// $ss-shadow-base         0 4rpx 16rpx rgba(0, 0, 0, 0.06)
+// $ss-shadow-md           0 4rpx 16rpx rgba(0, 0, 0, 0.08)
+// $ss-shadow-lg           0 8rpx 24rpx rgba(0, 0, 0, 0.12)
+
+// 渐变色
+// $ss-gradient-primary    焦糖色渐变 linear-gradient(135deg, #C4A46B 0%, #A8905B 100%)
+// $ss-gradient-warm       温暖渐变 linear-gradient(135deg, #F5EDE4 0%, #E8D5B7 100%)
+// $ss-gradient-orange     橙色渐变 linear-gradient(135deg, #E67E22 0%, #D35400 100%)
+// $ss-gradient-green      绿色渐变 linear-gradient(135deg, #52C41A 0%, #3FA714 100%)
+
+// ==================== 使用示例 ====================
+
+/*
+// 1. 使用主色调
+.button {
+  background-color: $ss-primary-color;  // 焦糖色按钮
+  color: $ss-text-white;
+}
+
+// 2. 使用背景色
+.page {
+  background-color: $ss-bg-color;  // 奶油白页面背景
+}
+
+.card {
+  background-color: $ss-bg-white;  // 白色卡片
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-base;
+}
+
+// 3. 使用文字色
+.title {
+  color: $ss-text-color;  // 主文字
+  font-size: $ss-font-xl;
+}
+
+.subtitle {
+  color: $ss-text-secondary;  // 次要文字
+  font-size: $ss-font-base;
+}
+
+// 4. 使用渐变色
+.banner {
+  background: $ss-gradient-warm;  // 温暖渐变
+}
+
+// 5. 使用边框和圆角
+.input {
+  border: 1rpx solid $ss-border-color;  // 浅焦糖边框
+  border-radius: $ss-radius-base;
+  padding: $ss-spacing-base;
+}
+*/

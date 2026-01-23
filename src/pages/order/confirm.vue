@@ -37,14 +37,16 @@
       <!-- 商品清单 -->
       <view class="section product-list">
         <view class="section-title">商品清单</view>
-        <view class="product-item" v-for="item in orderItems" :key="item.id">
+        <view v-for="item in orderItems" :key="item.id" class="product-item">
           <image class="product-image" :src="item.image" mode="aspectFill" />
           <view class="product-info">
             <text class="product-name">{{ item.name }}</text>
             <view class="product-price-row">
               <SsPrice :value="item.price" size="small" />
               <text class="product-quantity">× {{ item.quantity }}</text>
-              <text class="product-subtotal">¥{{ (item.price * item.quantity / 100).toFixed(2) }}</text>
+              <text class="product-subtotal">
+                ¥{{ ((item.price * item.quantity) / 100).toFixed(2) }}
+              </text>
             </view>
           </view>
         </view>
@@ -82,12 +84,14 @@
           <text class="section-label">积分抵扣</text>
         </view>
         <view class="section-right">
-          <text class="points-info">可用 {{ availablePoints }} 积分，抵扣 ¥{{ maxPointsDeduction.toFixed(2) }}</text>
+          <text class="points-info">
+            可用 {{ availablePoints }} 积分，抵扣 ¥{{ maxPointsDeduction.toFixed(2) }}
+          </text>
           <switch
             :checked="usePoints"
             :disabled="availablePoints === 0"
-            @change="togglePoints"
             color="#8B4513"
+            @change="togglePoints"
           />
         </view>
       </view>
@@ -111,8 +115,8 @@
             </view>
           </view>
           <textarea
-            class="remark-input"
             v-model="remark"
+            class="remark-input"
             placeholder="其他备注（选填，最多100字）"
             maxlength="100"
             :auto-height="true"
@@ -127,11 +131,11 @@
           <text class="price-label">商品金额</text>
           <text class="price-value">¥{{ (productAmount / 100).toFixed(2) }}</text>
         </view>
-        <view class="price-row" v-if="couponDiscount > 0">
+        <view v-if="couponDiscount > 0" class="price-row">
           <text class="price-label">优惠券</text>
           <text class="price-value discount">-¥{{ (couponDiscount / 100).toFixed(2) }}</text>
         </view>
-        <view class="price-row" v-if="pointsDiscount > 0">
+        <view v-if="pointsDiscount > 0" class="price-row">
           <text class="price-label">积分抵扣</text>
           <text class="price-value discount">-¥{{ (pointsDiscount / 100).toFixed(2) }}</text>
         </view>
@@ -150,14 +154,12 @@
         <SsPrice :value="payableAmount" size="large" />
       </view>
       <view class="bottom-bar__right">
-        <SsButton type="primary" size="large" @click="submitOrder">
-          提交订单
-        </SsButton>
+        <SsButton type="primary" size="large" @click="submitOrder">提交订单</SsButton>
       </view>
     </view>
 
     <!-- 取货信息弹窗 -->
-    <view class="popup-mask" v-if="pickupPopupVisible" @tap="hidePickupPopup">
+    <view v-if="pickupPopupVisible" class="popup-mask" @tap="hidePickupPopup">
       <view class="popup-content" @tap.stop>
         <view class="popup-header">
           <text class="popup-title">修改取货信息</text>
@@ -205,14 +207,14 @@
     </view>
 
     <!-- 优惠券选择弹窗 -->
-    <view class="popup-mask" v-if="couponPopupVisible" @tap="hideCouponPopup">
+    <view v-if="couponPopupVisible" class="popup-mask" @tap="hideCouponPopup">
       <view class="popup-content coupon-popup" @tap.stop>
         <view class="popup-header">
           <text class="popup-title">选择优惠券</text>
           <text class="popup-action" @tap="clearCoupon">不使用</text>
         </view>
         <scroll-view scroll-y class="coupon-list">
-          <view class="coupon-group" v-if="availableCoupons.length > 0">
+          <view v-if="availableCoupons.length > 0" class="coupon-group">
             <text class="coupon-group-title">可用优惠券 ({{ availableCoupons.length }})</text>
             <view
               v-for="coupon in availableCoupons"
@@ -229,12 +231,12 @@
                 <text class="coupon-title">{{ coupon.name }}</text>
                 <text class="coupon-expire">{{ coupon.expireText }}</text>
               </view>
-              <view class="coupon-check" v-if="selectedCoupon?.id === coupon.id">
+              <view v-if="selectedCoupon?.id === coupon.id" class="coupon-check">
                 <text>✓</text>
               </view>
             </view>
           </view>
-          <view class="coupon-group" v-if="unavailableCoupons.length > 0">
+          <view v-if="unavailableCoupons.length > 0" class="coupon-group">
             <text class="coupon-group-title">不可用优惠券 ({{ unavailableCoupons.length }})</text>
             <view
               v-for="coupon in unavailableCoupons"
@@ -258,7 +260,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import SsPrice from '@/components/common/Price/index.vue'
 import SsButton from '@/components/common/Button/index.vue'
@@ -309,7 +311,7 @@ const pickupPeriod = ref<'morning' | 'afternoon' | 'evening'>('afternoon')
 const shopAddress = ref('石狮市宝盖路168号私房甜品工作室')
 
 // 页面加载时接收参数
-onLoad((options) => {
+onLoad(options => {
   // 从商品详情页立即购买跳转过来
   if (options?.productId) {
     // TODO: 根据productId获取商品信息，这里使用Mock数据
@@ -445,11 +447,18 @@ const usePoints = ref(false)
 // 积分抵扣规则：100积分=1元，最多抵扣订单20%
 const maxPointsDeduction = computed(() => {
   const pointsValue = availablePoints.value / 100 // 积分可抵扣金额
-  const maxDeduction = productAmount.value * 0.2 / 100 // 最多抵扣20%
+  const maxDeduction = (productAmount.value * 0.2) / 100 // 最多抵扣20%
   return Math.min(pointsValue, maxDeduction)
 })
 
-function togglePoints(e: any) {
+// Switch 事件类型
+interface SwitchChangeEvent {
+  detail: {
+    value: boolean
+  }
+}
+
+function togglePoints(e: SwitchChangeEvent) {
   usePoints.value = e.detail.value
 }
 
@@ -491,8 +500,8 @@ const payableAmount = computed(() => {
 
 // 提交订单
 function submitOrder() {
-  // 组合备注
-  const fullRemark = [...selectedRemarkTags.value, remark.value].filter(Boolean).join('；')
+  // TODO: 组合备注并提交到API
+  // const fullRemark = [...selectedRemarkTags.value, remark.value].filter(Boolean).join('；')
 
   uni.showLoading({ title: '提交中...' })
 
@@ -520,9 +529,9 @@ function goBack() {
   flex-direction: column;
 }
 
-// 顶部导航
+// 顶部导航 - 暖色渐变
 .header {
-  background-color: $ss-bg-white;
+  background: linear-gradient(180deg, $ss-bg-cream 0%, $ss-bg-color 100%);
   padding-top: env(safe-area-inset-top);
   flex-shrink: 0;
 
@@ -561,19 +570,21 @@ function goBack() {
 // 滚动内容区
 .scroll-content {
   flex: 1;
-  padding-bottom: 140rpx;
+  padding-bottom: 160rpx;
 }
 
-// 通用卡片样式
+// 通用卡片样式 - 统一圆角和阴影
 .section {
   margin: 24rpx 32rpx;
-  padding: 24rpx;
-  background-color: $ss-bg-white;
-  border-radius: $ss-radius-md;
+  padding: 28rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 
   .section-title {
     font-size: $ss-font-base;
-    font-weight: 500;
+    font-weight: 600;
     color: $ss-text-color;
     margin-bottom: 20rpx;
   }
@@ -589,7 +600,7 @@ function goBack() {
     padding: 16rpx 0;
 
     .pickup-icon {
-      font-size: 32rpx;
+      font-size: 36rpx;
       margin-right: 16rpx;
     }
 
@@ -604,24 +615,28 @@ function goBack() {
       flex: 1;
       font-size: $ss-font-sm;
       color: $ss-text-color;
+      font-weight: 500;
 
       &.address {
         font-size: $ss-font-xs;
+        font-weight: 400;
       }
     }
   }
 
   .modify-btn {
     position: absolute;
-    top: 24rpx;
-    right: 24rpx;
-    padding: 8rpx 20rpx;
-    background-color: rgba($ss-primary-color, 0.1);
-    border-radius: $ss-radius-sm;
+    top: 28rpx;
+    right: 28rpx;
+    padding: 10rpx 24rpx;
+    background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
+    border-radius: 24rpx;
+    border: 1rpx solid rgba(196, 164, 107, 0.3);
 
     text {
       font-size: $ss-font-xs;
       color: $ss-primary-color;
+      font-weight: 500;
     }
   }
 }
@@ -630,18 +645,19 @@ function goBack() {
 .product-list {
   .product-item {
     display: flex;
-    padding: 16rpx 0;
-    border-bottom: 1rpx solid $ss-border-light;
+    padding: 20rpx 0;
+    border-bottom: 1rpx solid rgba(196, 164, 107, 0.12);
 
     &:last-of-type {
       border-bottom: none;
     }
 
     .product-image {
-      width: 120rpx;
-      height: 120rpx;
-      border-radius: $ss-radius-sm;
+      width: 140rpx;
+      height: 140rpx;
+      border-radius: $ss-radius-md;
       flex-shrink: 0;
+      box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
     }
 
     .product-info {
@@ -654,7 +670,7 @@ function goBack() {
       .product-name {
         font-size: $ss-font-sm;
         color: $ss-text-color;
-        line-height: 1.4;
+        line-height: 1.5;
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
@@ -669,14 +685,15 @@ function goBack() {
         .product-quantity {
           margin-left: 16rpx;
           font-size: $ss-font-sm;
-          color: $ss-text-secondary;
+          color: $ss-primary-color;
+          font-weight: 500;
         }
 
         .product-subtotal {
           margin-left: auto;
-          font-size: $ss-font-sm;
-          color: $ss-text-color;
-          font-weight: 500;
+          font-size: $ss-font-base;
+          color: $ss-primary-color;
+          font-weight: 600;
         }
       }
     }
@@ -687,13 +704,13 @@ function goBack() {
     justify-content: space-between;
     padding-top: 20rpx;
     margin-top: 8rpx;
-    border-top: 1rpx solid $ss-border-light;
+    border-top: 1rpx solid rgba(196, 164, 107, 0.15);
     font-size: $ss-font-sm;
     color: $ss-text-secondary;
 
     .summary-price {
-      color: $ss-text-color;
-      font-weight: 500;
+      color: $ss-primary-color;
+      font-weight: 600;
     }
   }
 }
@@ -710,13 +727,14 @@ function goBack() {
     align-items: center;
 
     .section-icon {
-      font-size: 32rpx;
+      font-size: 36rpx;
       margin-right: 12rpx;
     }
 
     .section-label {
       font-size: $ss-font-base;
       color: $ss-text-color;
+      font-weight: 500;
     }
   }
 
@@ -726,8 +744,8 @@ function goBack() {
 
     .arrow {
       margin-left: 8rpx;
-      font-size: 28rpx;
-      color: $ss-text-placeholder;
+      font-size: 32rpx;
+      color: rgba(196, 164, 107, 0.5);
     }
   }
 }
@@ -735,8 +753,8 @@ function goBack() {
 .coupon-section {
   .coupon-discount {
     font-size: $ss-font-base;
-    color: $ss-error-color;
-    font-weight: 500;
+    color: $ss-primary-color;
+    font-weight: 600;
     margin-right: 8rpx;
   }
 
@@ -748,6 +766,7 @@ function goBack() {
   .coupon-available {
     font-size: $ss-font-sm;
     color: $ss-primary-color;
+    font-weight: 500;
   }
 
   .coupon-none {
@@ -769,16 +788,17 @@ function goBack() {
   .section-left {
     display: flex;
     align-items: center;
-    margin-bottom: 16rpx;
+    margin-bottom: 20rpx;
 
     .section-icon {
-      font-size: 32rpx;
+      font-size: 36rpx;
       margin-right: 12rpx;
     }
 
     .section-label {
       font-size: $ss-font-base;
       color: $ss-text-color;
+      font-weight: 500;
     }
   }
 
@@ -787,33 +807,40 @@ function goBack() {
       display: flex;
       flex-wrap: wrap;
       gap: 16rpx;
-      margin-bottom: 16rpx;
+      margin-bottom: 20rpx;
 
       .remark-tag {
-        padding: 12rpx 24rpx;
+        padding: 14rpx 28rpx;
         font-size: $ss-font-xs;
         color: $ss-text-secondary;
-        background-color: $ss-bg-color;
-        border-radius: $ss-radius-sm;
+        background: linear-gradient(135deg, $ss-bg-color 0%, $ss-bg-cream 100%);
+        border-radius: 24rpx;
         border: 1rpx solid transparent;
+        transition: all 0.2s ease;
 
         &.active {
           color: $ss-primary-color;
-          background-color: rgba($ss-primary-color, 0.1);
-          border-color: $ss-primary-color;
+          background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
+          border-color: rgba(196, 164, 107, 0.4);
+          font-weight: 500;
         }
       }
     }
 
     .remark-input {
       width: 100%;
-      min-height: 80rpx;
-      padding: 16rpx;
+      min-height: 100rpx;
+      padding: 20rpx;
       font-size: $ss-font-sm;
       color: $ss-text-color;
-      background-color: $ss-bg-color;
-      border-radius: $ss-radius-sm;
+      background: linear-gradient(135deg, $ss-bg-color 0%, $ss-bg-cream 100%);
+      border-radius: $ss-radius-md;
+      border: 1rpx solid rgba(196, 164, 107, 0.15);
       box-sizing: border-box;
+
+      &:focus {
+        border-color: rgba(196, 164, 107, 0.4);
+      }
     }
   }
 }
@@ -823,7 +850,7 @@ function goBack() {
   .price-row {
     display: flex;
     justify-content: space-between;
-    padding: 12rpx 0;
+    padding: 14rpx 0;
 
     .price-label {
       font-size: $ss-font-sm;
@@ -835,30 +862,36 @@ function goBack() {
       color: $ss-text-color;
 
       &.discount {
-        color: $ss-error-color;
+        color: #6b8e5b;
+        font-weight: 500;
       }
     }
 
     &.total {
-      padding-top: 20rpx;
+      padding-top: 24rpx;
 
       .price-label {
         font-size: $ss-font-base;
         color: $ss-text-color;
-        font-weight: 500;
+        font-weight: 600;
       }
 
       .price-value {
-        font-size: $ss-font-lg;
+        font-size: 40rpx;
         color: $ss-primary-color;
-        font-weight: 600;
+        font-weight: 700;
       }
     }
   }
 
   .price-divider {
     height: 1rpx;
-    background-color: $ss-border-light;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(196, 164, 107, 0.3) 50%,
+      transparent 100%
+    );
     margin: 8rpx 0;
   }
 }
@@ -875,8 +908,9 @@ function goBack() {
   justify-content: space-between;
   padding: 0 24rpx;
   padding-bottom: env(safe-area-inset-bottom);
-  background-color: $ss-bg-white;
-  box-shadow: 0 -2rpx 20rpx rgba(0, 0, 0, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, #fff 100%);
+  box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(20px);
   z-index: 100;
 
   &__left {
@@ -911,8 +945,8 @@ function goBack() {
 
 .popup-content {
   width: 100%;
-  background-color: $ss-bg-white;
-  border-radius: 24rpx 24rpx 0 0;
+  background: linear-gradient(180deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg $ss-radius-lg 0 0;
   max-height: 80vh;
 
   .popup-header {
@@ -920,11 +954,11 @@ function goBack() {
     align-items: center;
     justify-content: space-between;
     padding: 32rpx;
-    border-bottom: 1rpx solid $ss-border-light;
+    border-bottom: 1rpx solid rgba(196, 164, 107, 0.15);
 
     .popup-title {
       font-size: $ss-font-lg;
-      font-weight: 500;
+      font-weight: 600;
       color: $ss-text-color;
     }
 
@@ -965,18 +999,20 @@ function goBack() {
         .popup-option {
           flex: 1;
           min-width: 200rpx;
-          padding: 20rpx 24rpx;
+          padding: 24rpx;
           font-size: $ss-font-sm;
           color: $ss-text-color;
-          background-color: $ss-bg-color;
-          border-radius: $ss-radius-sm;
+          background: linear-gradient(135deg, $ss-bg-color 0%, $ss-bg-cream 100%);
+          border-radius: $ss-radius-md;
           text-align: center;
           border: 2rpx solid transparent;
+          transition: all 0.2s ease;
 
           &.active {
             color: $ss-primary-color;
-            background-color: rgba($ss-primary-color, 0.1);
-            border-color: $ss-primary-color;
+            background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
+            border-color: rgba(196, 164, 107, 0.4);
+            font-weight: 500;
           }
         }
       }
@@ -1015,15 +1051,16 @@ function goBack() {
     display: flex;
     align-items: center;
     padding: 24rpx;
-    background-color: $ss-bg-color;
-    border-radius: $ss-radius-md;
+    background: linear-gradient(135deg, $ss-bg-color 0%, $ss-bg-cream 100%);
+    border-radius: $ss-radius-lg;
     margin-bottom: 16rpx;
     position: relative;
     border: 2rpx solid transparent;
+    transition: all 0.2s ease;
 
     &.selected {
-      border-color: $ss-primary-color;
-      background-color: rgba($ss-primary-color, 0.05);
+      border-color: rgba(196, 164, 107, 0.4);
+      background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
     }
 
     &.disabled {
@@ -1033,14 +1070,14 @@ function goBack() {
     .coupon-left {
       width: 140rpx;
       text-align: center;
-      border-right: 1rpx dashed $ss-border-color;
+      border-right: 1rpx dashed rgba(196, 164, 107, 0.3);
       padding-right: 24rpx;
       margin-right: 24rpx;
 
       .coupon-amount {
         font-size: 48rpx;
-        font-weight: 600;
-        color: $ss-error-color;
+        font-weight: 700;
+        color: $ss-primary-color;
         display: block;
       }
 
@@ -1056,6 +1093,7 @@ function goBack() {
       .coupon-title {
         font-size: $ss-font-base;
         color: $ss-text-color;
+        font-weight: 500;
         display: block;
         margin-bottom: 8rpx;
       }
@@ -1072,17 +1110,19 @@ function goBack() {
     }
 
     .coupon-check {
-      width: 40rpx;
-      height: 40rpx;
-      background-color: $ss-primary-color;
+      width: 44rpx;
+      height: 44rpx;
+      background: $ss-gradient-primary;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 2rpx 8rpx rgba(196, 164, 107, 0.4);
 
       text {
         color: $ss-text-white;
-        font-size: 24rpx;
+        font-size: 28rpx;
+        font-weight: 600;
       }
     }
   }

@@ -2,10 +2,8 @@
   <view class="ss-price" :class="[`ss-price--${size}`]">
     <text class="ss-price__symbol">¥</text>
     <text class="ss-price__integer">{{ integer }}</text>
-    <text class="ss-price__decimal" v-if="showDecimal">.{{ decimal }}</text>
-    <text class="ss-price__original" v-if="originalPrice">
-      ¥{{ formatOriginal }}
-    </text>
+    <text v-if="showDecimal" class="ss-price__decimal">.{{ decimal }}</text>
+    <text v-if="originalPrice" class="ss-price__original">¥{{ formatOriginal }}</text>
   </view>
 </template>
 

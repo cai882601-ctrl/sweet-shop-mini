@@ -11,12 +11,7 @@
         indicator-active-color="#FFFFFF"
       >
         <swiper-item v-for="(img, index) in product.images" :key="index">
-          <image
-            class="swiper-image"
-            :src="img"
-            mode="aspectFill"
-            @tap="previewImage(index)"
-          />
+          <image class="swiper-image" :src="img" mode="aspectFill" @tap="previewImage(index)" />
         </swiper-item>
       </swiper>
       <!-- 返回按钮 -->
@@ -37,14 +32,14 @@
           <text class="amount">{{ priceInteger }}</text>
           <text class="decimal">.{{ priceDecimal }}</text>
         </view>
-        <view class="original-price" v-if="product.originalPrice">
+        <view v-if="product.originalPrice" class="original-price">
           ¥{{ (product.originalPrice / 100).toFixed(2) }}
         </view>
-        <view class="activity-tag" v-if="product.activityTag">
+        <view v-if="product.activityTag" class="activity-tag">
           {{ product.activityTag }}
         </view>
       </view>
-      <view class="member-tip" v-if="product.memberPrice">
+      <view v-if="product.memberPrice" class="member-tip">
         <text class="member-icon">👑</text>
         <text>会员价 ¥{{ (product.memberPrice / 100).toFixed(2) }}</text>
       </view>
@@ -117,22 +112,14 @@
         <view class="action-item" @tap="goCart">
           <text class="action-icon">🛒</text>
           <text class="action-text">购物车</text>
-          <view class="cart-badge" v-if="cartCount > 0">{{ cartCount }}</view>
+          <view v-if="cartCount > 0" class="cart-badge">{{ cartCount }}</view>
         </view>
       </view>
       <view class="bottom-bar__right">
-        <view
-          class="btn btn--secondary"
-          :class="{ disabled: isSoldOut }"
-          @tap="addToCart"
-        >
+        <view class="btn btn--secondary" :class="{ disabled: isSoldOut }" @tap="addToCart">
           加入购物车
         </view>
-        <view
-          class="btn btn--primary"
-          :class="{ disabled: isSoldOut }"
-          @tap="buyNow"
-        >
+        <view class="btn btn--primary" :class="{ disabled: isSoldOut }" @tap="buyNow">
           立即购买
         </view>
       </view>
@@ -141,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 
 // 商品ID
@@ -151,7 +138,8 @@ const productId = ref('')
 const product = ref({
   id: '1',
   name: '法式拿破仑 千层酥皮配香草卡仕达',
-  description: '经典法式甜点，层层酥皮与香滑卡仕达完美结合，入口即化，甜而不腻。选用法国进口黄油，纯手工制作。',
+  description:
+    '经典法式甜点，层层酥皮与香滑卡仕达完美结合，入口即化，甜而不腻。选用法国进口黄油，纯手工制作。',
   images: [
     'https://picsum.photos/750/750?random=10',
     'https://picsum.photos/750/750?random=11',
@@ -227,7 +215,7 @@ const stockText = computed(() => {
 })
 
 // 页面加载
-onLoad((options) => {
+onLoad(options => {
   if (options?.id) {
     productId.value = options.id
     // TODO: 根据 ID 获取商品详情
@@ -251,7 +239,7 @@ function previewImage(index: number) {
 function showDatePicker() {
   uni.showActionSheet({
     itemList: ['明天取货', '后天取货'],
-    success: (res) => {
+    success: res => {
       pickupDate.value = res.tapIndex === 0 ? 'tomorrow' : 'dayAfter'
     }
   })
@@ -261,7 +249,7 @@ function showDatePicker() {
 function showPeriodPicker() {
   uni.showActionSheet({
     itemList: ['上午 10:00-12:00', '下午 14:00-18:00', '晚间 18:00-20:00'],
-    success: (res) => {
+    success: res => {
       const periods = ['morning', 'afternoon', 'evening']
       pickupPeriod.value = periods[res.tapIndex]
     }
@@ -348,20 +336,22 @@ function buyNow() {
   .share-btn {
     position: absolute;
     top: calc(env(safe-area-inset-top) + 20rpx);
-    width: 64rpx;
-    height: 64rpx;
-    background-color: rgba(0, 0, 0, 0.3);
+    width: 72rpx;
+    height: 72rpx;
+    background: rgba(255, 255, 255, 0.9);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
   }
 
   .back-btn {
     left: 24rpx;
 
     .back-icon {
-      color: #fff;
+      color: $ss-text-color;
       font-size: 48rpx;
       font-weight: 300;
       margin-right: 4rpx;
@@ -372,16 +362,21 @@ function buyNow() {
     right: 24rpx;
 
     .share-icon {
-      color: #fff;
+      color: $ss-text-color;
       font-size: 36rpx;
     }
   }
 }
 
-// 价格区域
+// 价格区域 - 卡片风格
 .price-section {
-  background-color: $ss-bg-white;
-  padding: 24rpx 32rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  padding: 28rpx 32rpx;
+  margin: -40rpx 32rpx 0;
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-base;
+  position: relative;
+  z-index: 10;
 
   .price-row {
     display: flex;
@@ -392,19 +387,19 @@ function buyNow() {
 
   .current-price {
     color: $ss-primary-color;
-    font-weight: 600;
+    font-weight: 700;
 
     .symbol {
-      font-size: 32rpx;
+      font-size: 36rpx;
     }
 
     .amount {
-      font-size: 56rpx;
+      font-size: 64rpx;
       line-height: 1;
     }
 
     .decimal {
-      font-size: 32rpx;
+      font-size: 36rpx;
     }
   }
 
@@ -415,19 +410,29 @@ function buyNow() {
   }
 
   .activity-tag {
-    padding: 4rpx 12rpx;
+    padding: 6rpx 16rpx;
     font-size: $ss-font-xs;
+    font-weight: 500;
     color: $ss-text-white;
-    background-color: $ss-error-color;
-    border-radius: $ss-radius-sm;
+    background: $ss-gradient-primary;
+    border-radius: 20rpx;
+    box-shadow: 0 2rpx 8rpx rgba(196, 164, 107, 0.3);
   }
 
   .member-tip {
     display: flex;
     align-items: center;
-    margin-top: 12rpx;
+    margin-top: 16rpx;
+    padding: 12rpx 16rpx;
+    background: linear-gradient(
+      135deg,
+      rgba(196, 164, 107, 0.15) 0%,
+      rgba(196, 164, 107, 0.08) 100%
+    );
+    border-radius: $ss-radius-md;
     font-size: $ss-font-sm;
-    color: #8b5a2b;
+    color: $ss-primary-color;
+    font-weight: 500;
 
     .member-icon {
       margin-right: 8rpx;
@@ -435,32 +440,37 @@ function buyNow() {
   }
 }
 
-// 商品信息
+// 商品信息 - 卡片风格
 .info-section {
-  background-color: $ss-bg-white;
-  padding: 24rpx 32rpx;
-  margin-top: 16rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  padding: 28rpx 32rpx;
+  margin: 24rpx 32rpx 0;
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 
   .product-name {
     display: block;
-    font-size: $ss-font-lg;
-    font-weight: 600;
+    font-size: 36rpx;
+    font-weight: 700;
     color: $ss-text-color;
-    line-height: 1.5;
+    line-height: 1.4;
   }
 
   .product-desc {
     display: block;
-    margin-top: 12rpx;
+    margin-top: 16rpx;
     font-size: $ss-font-sm;
     color: $ss-text-secondary;
-    line-height: 1.6;
+    line-height: 1.7;
   }
 
   .stats-row {
     display: flex;
     align-items: center;
-    margin-top: 16rpx;
+    margin-top: 20rpx;
+    padding-top: 20rpx;
+    border-top: 1rpx solid rgba(196, 164, 107, 0.15);
 
     .stat-item {
       font-size: $ss-font-sm;
@@ -468,33 +478,45 @@ function buyNow() {
     }
 
     .stat-divider {
-      margin: 0 16rpx;
-      color: $ss-border-color;
+      margin: 0 20rpx;
+      color: rgba(196, 164, 107, 0.3);
     }
   }
 }
 
-// 取货信息
+// 取货信息 - 卡片风格
 .pickup-section {
-  background-color: $ss-bg-white;
-  padding: 24rpx 32rpx;
-  margin-top: 16rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  padding: 28rpx 32rpx;
+  margin: 24rpx 32rpx 0;
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 
   .section-title {
     font-size: $ss-font-base;
-    font-weight: 500;
+    font-weight: 600;
     color: $ss-text-color;
-    margin-bottom: 16rpx;
+    margin-bottom: 20rpx;
   }
 
   .pickup-item {
     display: flex;
     align-items: center;
     padding: 20rpx 0;
-    border-bottom: 1rpx solid $ss-border-light;
+    border-bottom: 1rpx solid rgba(196, 164, 107, 0.12);
+    transition: all 0.2s ease;
 
     &:last-child {
       border-bottom: none;
+    }
+
+    &:active {
+      background-color: $ss-bg-cream;
+      margin: 0 -16rpx;
+      padding-left: 16rpx;
+      padding-right: 16rpx;
+      border-radius: $ss-radius-md;
     }
 
     .pickup-icon {
@@ -512,85 +534,109 @@ function buyNow() {
       flex: 1;
       font-size: $ss-font-base;
       color: $ss-text-color;
+      font-weight: 500;
 
       &.address {
         font-size: $ss-font-sm;
+        font-weight: 400;
       }
     }
 
     .pickup-arrow {
-      font-size: 28rpx;
-      color: $ss-text-placeholder;
+      font-size: 32rpx;
+      color: rgba(196, 164, 107, 0.5);
     }
   }
 }
 
-// 库存状态
+// 库存状态 - 卡片风格
 .stock-section {
   display: flex;
   align-items: center;
-  padding: 20rpx 32rpx;
-  margin-top: 16rpx;
-  background-color: $ss-bg-white;
+  padding: 24rpx 32rpx;
+  margin: 24rpx 32rpx 0;
+  border-radius: $ss-radius-lg;
 
   .stock-icon {
-    font-size: 32rpx;
+    font-size: 36rpx;
     margin-right: 12rpx;
   }
 
   .stock-text {
     font-size: $ss-font-base;
+    font-weight: 500;
   }
 
   &.stock--normal {
+    background: linear-gradient(135deg, rgba(107, 142, 91, 0.12) 0%, rgba(107, 142, 91, 0.06) 100%);
+    border: 1rpx solid rgba(107, 142, 91, 0.2);
+
     .stock-text {
-      color: $ss-success-color;
+      color: #6b8e5b;
     }
   }
 
   &.stock--low {
-    background-color: #fff8f0;
+    background: linear-gradient(
+      135deg,
+      rgba(196, 164, 107, 0.15) 0%,
+      rgba(196, 164, 107, 0.08) 100%
+    );
+    border: 1rpx solid rgba(196, 164, 107, 0.25);
 
     .stock-text {
-      color: $ss-warning-color;
-      font-weight: 500;
+      color: $ss-primary-color;
     }
   }
 
   &.stock--empty {
+    background: linear-gradient(135deg, $ss-bg-color 0%, $ss-bg-cream 100%);
+    border: 1rpx solid $ss-border-light;
+
     .stock-text {
       color: $ss-text-placeholder;
     }
   }
 }
 
-// 商品详情
+// 商品详情 - 卡片风格
 .detail-section {
-  background-color: $ss-bg-white;
-  padding: 24rpx 32rpx;
-  margin-top: 16rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  padding: 28rpx 32rpx;
+  margin: 24rpx 32rpx 0;
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 
   .section-title {
     font-size: $ss-font-base;
-    font-weight: 500;
+    font-weight: 600;
     color: $ss-text-color;
-    margin-bottom: 16rpx;
+    margin-bottom: 20rpx;
+    padding-bottom: 16rpx;
+    border-bottom: 1rpx solid rgba(196, 164, 107, 0.15);
   }
 
   .detail-images {
     .detail-image {
       width: 100%;
       display: block;
+      border-radius: $ss-radius-md;
+      margin-bottom: 16rpx;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
     }
   }
 }
 
 // 底部占位
 .bottom-placeholder {
-  height: 140rpx;
+  height: 160rpx;
 }
 
-// 底部操作栏
+// 底部操作栏 - 优化样式
 .bottom-bar {
   position: fixed;
   bottom: 0;
@@ -600,8 +646,9 @@ function buyNow() {
   align-items: center;
   padding: 16rpx 24rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
-  background-color: $ss-bg-white;
-  box-shadow: 0 -2rpx 20rpx rgba(0, 0, 0, 0.05);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, #fff 100%);
+  box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(20px);
 
   &__left {
     display: flex;
@@ -613,9 +660,14 @@ function buyNow() {
       flex-direction: column;
       align-items: center;
       padding: 0 24rpx;
+      transition: all 0.2s ease;
+
+      &:active {
+        transform: scale(0.95);
+      }
 
       .action-icon {
-        font-size: 44rpx;
+        font-size: 48rpx;
       }
 
       .action-text {
@@ -628,16 +680,18 @@ function buyNow() {
         position: absolute;
         top: -8rpx;
         right: 8rpx;
-        min-width: 32rpx;
-        height: 32rpx;
+        min-width: 36rpx;
+        height: 36rpx;
         padding: 0 8rpx;
         font-size: 20rpx;
+        font-weight: 600;
         color: $ss-text-white;
-        background-color: $ss-error-color;
-        border-radius: 16rpx;
+        background: $ss-gradient-primary;
+        border-radius: 18rpx;
         display: flex;
         align-items: center;
         justify-content: center;
+        box-shadow: 0 2rpx 8rpx rgba(196, 164, 107, 0.4);
       }
     }
   }
@@ -650,22 +704,29 @@ function buyNow() {
 
     .btn {
       flex: 1;
-      height: 80rpx;
+      height: 88rpx;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: $ss-font-base;
-      font-weight: 500;
-      border-radius: $ss-radius-full;
+      font-weight: 600;
+      border-radius: 44rpx;
+      transition: all 0.2s ease;
+
+      &:active {
+        transform: scale(0.98);
+      }
 
       &--secondary {
-        background-color: rgba($ss-primary-color, 0.1);
+        background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
         color: $ss-primary-color;
+        border: 1rpx solid rgba(196, 164, 107, 0.3);
       }
 
       &--primary {
-        background-color: $ss-primary-color;
+        background: $ss-gradient-primary;
         color: $ss-text-white;
+        box-shadow: 0 4rpx 16rpx rgba(196, 164, 107, 0.4);
       }
 
       &.disabled {

@@ -23,13 +23,17 @@
 
     <!-- 自定义日期范围 -->
     <view v-if="selectedTime === 'custom'" class="custom-date">
-      <picker mode="date" :value="customStartDate" @change="e => customStartDate = e.detail.value">
+      <picker
+        mode="date"
+        :value="customStartDate"
+        @change="e => (customStartDate = e.detail.value)"
+      >
         <view class="date-picker">
           <text>{{ customStartDate || '开始日期' }}</text>
         </view>
       </picker>
       <text class="date-separator">至</text>
-      <picker mode="date" :value="customEndDate" @change="e => customEndDate = e.detail.value">
+      <picker mode="date" :value="customEndDate" @change="e => (customEndDate = e.detail.value)">
         <view class="date-picker">
           <text>{{ customEndDate || '结束日期' }}</text>
         </view>
@@ -43,23 +47,36 @@
           <view class="stat-card">
             <text class="stat-label">销售额</text>
             <text class="stat-value price">¥{{ formatNumber(stats.salesAmount) }}</text>
-            <view class="stat-compare" :class="{ up: stats.salesCompare >= 0, down: stats.salesCompare < 0 }">
-              <text>{{ stats.salesCompare >= 0 ? '↑' : '↓' }}{{ Math.abs(stats.salesCompare) }}%</text>
+            <view
+              class="stat-compare"
+              :class="{ up: stats.salesCompare >= 0, down: stats.salesCompare < 0 }"
+            >
+              <text>
+                {{ stats.salesCompare >= 0 ? '↑' : '↓' }}{{ Math.abs(stats.salesCompare) }}%
+              </text>
               <text class="compare-label">较上期</text>
             </view>
           </view>
           <view class="stat-card">
             <text class="stat-label">订单数</text>
             <text class="stat-value">{{ stats.orderCount }}</text>
-            <view class="stat-compare" :class="{ up: stats.orderCompare >= 0, down: stats.orderCompare < 0 }">
-              <text>{{ stats.orderCompare >= 0 ? '↑' : '↓' }}{{ Math.abs(stats.orderCompare) }}%</text>
+            <view
+              class="stat-compare"
+              :class="{ up: stats.orderCompare >= 0, down: stats.orderCompare < 0 }"
+            >
+              <text>
+                {{ stats.orderCompare >= 0 ? '↑' : '↓' }}{{ Math.abs(stats.orderCompare) }}%
+              </text>
               <text class="compare-label">较上期</text>
             </view>
           </view>
           <view class="stat-card">
             <text class="stat-label">客单价</text>
             <text class="stat-value price">¥{{ stats.avgOrderAmount }}</text>
-            <view class="stat-compare" :class="{ up: stats.avgCompare >= 0, down: stats.avgCompare < 0 }">
+            <view
+              class="stat-compare"
+              :class="{ up: stats.avgCompare >= 0, down: stats.avgCompare < 0 }"
+            >
               <text>{{ stats.avgCompare >= 0 ? '↑' : '↓' }}{{ Math.abs(stats.avgCompare) }}%</text>
               <text class="compare-label">较上期</text>
             </view>
@@ -67,8 +84,13 @@
           <view class="stat-card">
             <text class="stat-label">新增用户</text>
             <text class="stat-value">{{ stats.newUsers }}</text>
-            <view class="stat-compare" :class="{ up: stats.userCompare >= 0, down: stats.userCompare < 0 }">
-              <text>{{ stats.userCompare >= 0 ? '↑' : '↓' }}{{ Math.abs(stats.userCompare) }}%</text>
+            <view
+              class="stat-compare"
+              :class="{ up: stats.userCompare >= 0, down: stats.userCompare < 0 }"
+            >
+              <text>
+                {{ stats.userCompare >= 0 ? '↑' : '↓' }}{{ Math.abs(stats.userCompare) }}%
+              </text>
               <text class="compare-label">较上期</text>
             </view>
           </view>
@@ -101,7 +123,13 @@
           <view class="simple-chart">
             <view class="chart-y-axis">
               <text>{{ chartType === 'sales' ? '¥' + getMaxValue() : getMaxValue() }}</text>
-              <text>{{ chartType === 'sales' ? '¥' + Math.round(getMaxValue() / 2) : Math.round(getMaxValue() / 2) }}</text>
+              <text>
+                {{
+                  chartType === 'sales'
+                    ? '¥' + Math.round(getMaxValue() / 2)
+                    : Math.round(getMaxValue() / 2)
+                }}
+              </text>
               <text>0</text>
             </view>
             <view class="chart-bars">
@@ -111,8 +139,10 @@
                 class="chart-bar-wrapper"
                 @tap="selectBar(index)"
               >
-                <view class="bar-value" v-if="selectedBarIndex === index">
-                  <text>{{ chartType === 'sales' ? '¥' + item.salesAmount : item.orderCount }}</text>
+                <view v-if="selectedBarIndex === index" class="bar-value">
+                  <text>
+                    {{ chartType === 'sales' ? '¥' + item.salesAmount : item.orderCount }}
+                  </text>
                 </view>
                 <view
                   class="chart-bar"
@@ -126,7 +156,9 @@
           <!-- 图表说明 -->
           <view class="chart-summary">
             <text class="summary-label">{{ chartType === 'sales' ? '总销售额' : '总订单数' }}</text>
-            <text class="summary-value">{{ chartType === 'sales' ? '¥' + getTotalSales() : getTotalOrders() }}</text>
+            <text class="summary-value">
+              {{ chartType === 'sales' ? '¥' + getTotalSales() : getTotalOrders() }}
+            </text>
           </view>
         </view>
       </view>
@@ -141,11 +173,7 @@
           </view>
         </view>
         <view class="rank-card">
-          <view
-            v-for="(product, index) in productRank"
-            :key="product.id"
-            class="rank-item"
-          >
+          <view v-for="(product, index) in productRank" :key="product.id" class="rank-item">
             <view class="rank-index" :class="'rank-' + (index + 1)">
               <text>{{ index + 1 }}</text>
             </view>
@@ -194,11 +222,7 @@
           <view class="member-section">
             <text class="member-title">会员分布</text>
             <view class="member-list">
-              <view
-                v-for="member in memberDistribution"
-                :key="member.level"
-                class="member-item"
-              >
+              <view v-for="member in memberDistribution" :key="member.level" class="member-item">
                 <view class="member-info">
                   <view class="member-dot" :style="{ backgroundColor: member.color }"></view>
                   <text class="member-name">{{ member.name }}</text>
@@ -224,7 +248,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
+import { formatNumber } from '@/utils/format'
+
+// 趋势数据类型
+interface TrendData {
+  date: string
+  dateLabel: string
+  salesAmount: number
+  orderCount: number
+}
 
 // 时间筛选选项
 const timeOptions = [
@@ -270,11 +303,41 @@ const trendData = ref([
 
 // Mock数据 - 商品排行
 const productRank = ref([
-  { id: '1', name: '葡式蛋挞(6个装)', image: '/static/images/products/egg-tart.jpg', sales: 68, amount: 3264 },
-  { id: '2', name: '原味拿破仑', image: '/static/images/products/napoleon.jpg', sales: 45, amount: 1710 },
-  { id: '3', name: '原味可颂', image: '/static/images/products/croissant.jpg', sales: 38, amount: 570 },
-  { id: '4', name: '草莓千层', image: '/static/images/products/strawberry-cake.jpg', sales: 32, amount: 1280 },
-  { id: '5', name: '巧克力慕斯', image: '/static/images/products/chocolate-mousse.jpg', sales: 28, amount: 1120 }
+  {
+    id: '1',
+    name: '葡式蛋挞(6个装)',
+    image: '/static/images/products/egg-tart.jpg',
+    sales: 68,
+    amount: 3264
+  },
+  {
+    id: '2',
+    name: '原味拿破仑',
+    image: '/static/images/products/napoleon.jpg',
+    sales: 45,
+    amount: 1710
+  },
+  {
+    id: '3',
+    name: '原味可颂',
+    image: '/static/images/products/croissant.jpg',
+    sales: 38,
+    amount: 570
+  },
+  {
+    id: '4',
+    name: '草莓千层',
+    image: '/static/images/products/strawberry-cake.jpg',
+    sales: 32,
+    amount: 1280
+  },
+  {
+    id: '5',
+    name: '巧克力慕斯',
+    image: '/static/images/products/chocolate-mousse.jpg',
+    sales: 28,
+    amount: 1120
+  }
 ])
 
 // Mock数据 - 用户统计
@@ -294,14 +357,6 @@ const memberDistribution = ref([
   { level: 'black', name: '黑卡会员', count: 11, percent: 2, color: '#333333' }
 ])
 
-// 格式化数字
-function formatNumber(num: number): string {
-  if (num >= 10000) {
-    return (num / 10000).toFixed(1) + 'w'
-  }
-  return num.toLocaleString()
-}
-
 // 获取最大值
 function getMaxValue(): number {
   if (chartType.value === 'sales') {
@@ -311,7 +366,7 @@ function getMaxValue(): number {
 }
 
 // 获取柱状图高度百分比
-function getBarHeight(item: any): number {
+function getBarHeight(item: TrendData): number {
   const maxValue = getMaxValue()
   if (maxValue === 0) return 0
   const value = chartType.value === 'sales' ? item.salesAmount : item.orderCount
@@ -351,7 +406,7 @@ function goToUserStats() {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background: linear-gradient(180deg, $ss-bg-cream 0%, $ss-bg-color 100%);
   display: flex;
   flex-direction: column;
 }
@@ -360,22 +415,25 @@ function goToUserStats() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 88rpx 32rpx 32rpx;
-  background-color: #fff;
+  padding: 32rpx;
+  padding-top: calc(env(safe-area-inset-top) + 32rpx);
+  background: $ss-gradient-primary;
 
   &__left {
     width: 60rpx;
 
     .back-icon {
       font-size: 48rpx;
-      color: #333;
+      color: #fff;
+      text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
     }
   }
 
   &__title {
     font-size: 36rpx;
     font-weight: 600;
-    color: #333;
+    color: #fff;
+    text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
   }
 
   &__right {
@@ -387,28 +445,34 @@ function goToUserStats() {
 .time-filter {
   display: flex;
   padding: 24rpx 32rpx;
-  background-color: #fff;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
   gap: 16rpx;
+  margin: 24rpx 32rpx;
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
 }
 
 .time-option {
   flex: 1;
   padding: 16rpx 0;
   text-align: center;
-  background-color: #f5f5f5;
-  border-radius: 8rpx;
+  background-color: rgba(196, 164, 107, 0.08);
+  border-radius: $ss-radius-md;
   transition: all 0.2s;
+  border: 2rpx solid transparent;
 
   text {
     font-size: 26rpx;
-    color: #666;
+    color: $ss-text-secondary;
   }
 
   &.active {
-    background-color: #8b5a2b;
+    background: $ss-gradient-primary;
+    box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.3);
 
     text {
       color: #fff;
+      font-weight: 500;
     }
   }
 }
@@ -418,25 +482,30 @@ function goToUserStats() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 32rpx 24rpx;
-  background-color: #fff;
+  padding: 20rpx 32rpx;
+  margin: 0 32rpx 16rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
   gap: 16rpx;
 }
 
 .date-picker {
   padding: 16rpx 24rpx;
-  background-color: #f5f5f5;
-  border-radius: 8rpx;
+  background: rgba(196, 164, 107, 0.1);
+  border-radius: $ss-radius-md;
+  border: 2rpx solid rgba(196, 164, 107, 0.2);
 
   text {
     font-size: 26rpx;
-    color: #333;
+    color: $ss-text-primary;
   }
 }
 
 .date-separator {
   font-size: 26rpx;
-  color: #999;
+  color: $ss-primary-color;
+  font-weight: 500;
 }
 
 // 内容区
@@ -460,7 +529,21 @@ function goToUserStats() {
 .section-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #333;
+  color: $ss-text-primary;
+  position: relative;
+  padding-left: 20rpx;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6rpx;
+    height: 28rpx;
+    background: $ss-gradient-primary;
+    border-radius: 3rpx;
+  }
 }
 
 .section-action {
@@ -470,7 +553,7 @@ function goToUserStats() {
 
   text {
     font-size: 26rpx;
-    color: #8b5a2b;
+    color: $ss-primary-color;
   }
 
   .arrow {
@@ -486,15 +569,16 @@ function goToUserStats() {
 }
 
 .stat-card {
-  background-color: #fff;
-  border-radius: 16rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
   padding: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
 .stat-label {
   font-size: 24rpx;
-  color: #999;
+  color: $ss-text-tertiary;
   display: block;
   margin-bottom: 12rpx;
 }
@@ -502,12 +586,12 @@ function goToUserStats() {
 .stat-value {
   font-size: 40rpx;
   font-weight: 600;
-  color: #333;
+  color: $ss-text-primary;
   display: block;
   margin-bottom: 12rpx;
 
   &.price {
-    color: #8b5a2b;
+    color: $ss-primary-color;
   }
 }
 
@@ -522,43 +606,45 @@ function goToUserStats() {
 
   &.up {
     text {
-      color: #27ae60;
+      color: #6b8e5b;
     }
   }
 
   &.down {
     text {
-      color: #e74c3c;
+      color: #c17a6e;
     }
   }
 
   .compare-label {
-    color: #999 !important;
+    color: $ss-text-tertiary !important;
   }
 }
 
 // 图表切换
 .chart-tabs {
   display: flex;
-  background-color: #f5f5f5;
-  border-radius: 8rpx;
+  background: rgba(196, 164, 107, 0.1);
+  border-radius: $ss-radius-md;
   padding: 4rpx;
 }
 
 .chart-tab {
   padding: 10rpx 20rpx;
-  border-radius: 6rpx;
+  border-radius: $ss-radius-sm;
+  transition: all 0.2s;
 
   text {
     font-size: 24rpx;
-    color: #666;
+    color: $ss-text-secondary;
   }
 
   &.active {
-    background-color: #fff;
+    background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+    box-shadow: 0 2rpx 8rpx rgba(196, 164, 107, 0.2);
 
     text {
-      color: #8b5a2b;
+      color: $ss-primary-color;
       font-weight: 500;
     }
   }
@@ -566,10 +652,11 @@ function goToUserStats() {
 
 // 图表卡片
 .chart-card {
-  background-color: #fff;
-  border-radius: 16rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
   padding: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
   position: relative;
 }
 
@@ -589,7 +676,7 @@ function goToUserStats() {
 
   text {
     font-size: 20rpx;
-    color: #999;
+    color: $ss-text-tertiary;
     text-align: right;
   }
 }
@@ -599,8 +686,8 @@ function goToUserStats() {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  border-left: 2rpx solid #f0f0f0;
-  border-bottom: 2rpx solid #f0f0f0;
+  border-left: 2rpx solid rgba(196, 164, 107, 0.2);
+  border-bottom: 2rpx solid rgba(196, 164, 107, 0.2);
   padding: 0 8rpx;
   position: relative;
 }
@@ -618,14 +705,15 @@ function goToUserStats() {
 
 .chart-bar {
   width: 32rpx;
-  background: linear-gradient(180deg, #d4a574 0%, #e8cdb5 100%);
+  background: linear-gradient(180deg, rgba(196, 164, 107, 0.6) 0%, rgba(196, 164, 107, 0.3) 100%);
   border-radius: 6rpx 6rpx 0 0;
   min-height: 8rpx;
   transition: all 0.3s ease;
 
   &.active {
-    background: linear-gradient(180deg, #8b5a2b 0%, #d4a574 100%);
+    background: $ss-gradient-primary;
     width: 36rpx;
+    box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.4);
   }
 }
 
@@ -634,11 +722,12 @@ function goToUserStats() {
   top: -8rpx;
   left: 50%;
   transform: translateX(-50%);
-  background-color: #8b5a2b;
+  background: $ss-gradient-primary;
   padding: 8rpx 16rpx;
-  border-radius: 8rpx;
+  border-radius: $ss-radius-md;
   white-space: nowrap;
   z-index: 10;
+  box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.3);
 
   text {
     font-size: 22rpx;
@@ -653,13 +742,13 @@ function goToUserStats() {
     left: 50%;
     transform: translateX(-50%);
     border: 10rpx solid transparent;
-    border-top-color: #8b5a2b;
+    border-top-color: $ss-primary-color;
   }
 }
 
 .bar-label {
   font-size: 20rpx;
-  color: #999;
+  color: $ss-text-tertiary;
   margin-top: 12rpx;
 }
 
@@ -671,33 +760,34 @@ function goToUserStats() {
   gap: 12rpx;
   margin-top: 20rpx;
   padding-top: 20rpx;
-  border-top: 2rpx solid #f5f5f5;
+  border-top: 2rpx dashed rgba(196, 164, 107, 0.2);
 }
 
 .summary-label {
   font-size: 24rpx;
-  color: #999;
+  color: $ss-text-tertiary;
 }
 
 .summary-value {
   font-size: 28rpx;
   font-weight: 600;
-  color: #8b5a2b;
+  color: $ss-primary-color;
 }
 
 // 商品排行
 .rank-card {
-  background-color: #fff;
-  border-radius: 16rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
   padding: 16rpx 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
 .rank-item {
   display: flex;
   align-items: center;
   padding: 16rpx 0;
-  border-bottom: 2rpx solid #f5f5f5;
+  border-bottom: 2rpx dashed rgba(196, 164, 107, 0.15);
 
   &:last-child {
     border-bottom: none;
@@ -710,18 +800,19 @@ function goToUserStats() {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8rpx;
+  border-radius: $ss-radius-sm;
   margin-right: 16rpx;
-  background-color: #f5f5f5;
+  background: rgba(196, 164, 107, 0.1);
 
   text {
     font-size: 24rpx;
     font-weight: 600;
-    color: #999;
+    color: $ss-text-tertiary;
   }
 
   &.rank-1 {
-    background-color: #ffd700;
+    background: linear-gradient(135deg, #ffd700 0%, #ffa500 100%);
+    box-shadow: 0 4rpx 12rpx rgba(255, 215, 0, 0.3);
 
     text {
       color: #fff;
@@ -729,7 +820,8 @@ function goToUserStats() {
   }
 
   &.rank-2 {
-    background-color: #c0c0c0;
+    background: linear-gradient(135deg, #e8e8e8 0%, #b8b8b8 100%);
+    box-shadow: 0 4rpx 12rpx rgba(192, 192, 192, 0.3);
 
     text {
       color: #fff;
@@ -737,7 +829,8 @@ function goToUserStats() {
   }
 
   &.rank-3 {
-    background-color: #cd7f32;
+    background: linear-gradient(135deg, #e0a87c 0%, #cd7f32 100%);
+    box-shadow: 0 4rpx 12rpx rgba(205, 127, 50, 0.3);
 
     text {
       color: #fff;
@@ -748,8 +841,8 @@ function goToUserStats() {
 .rank-image {
   width: 80rpx;
   height: 80rpx;
-  border-radius: 12rpx;
-  background-color: #f5f5f5;
+  border-radius: $ss-radius-md;
+  background: rgba(196, 164, 107, 0.1);
   margin-right: 16rpx;
 }
 
@@ -760,7 +853,7 @@ function goToUserStats() {
 
 .rank-name {
   font-size: 28rpx;
-  color: #333;
+  color: $ss-text-primary;
   font-weight: 500;
   display: block;
   overflow: hidden;
@@ -771,29 +864,30 @@ function goToUserStats() {
 
 .rank-detail {
   font-size: 24rpx;
-  color: #999;
+  color: $ss-text-tertiary;
 }
 
 .rank-amount {
   font-size: 28rpx;
   font-weight: 600;
-  color: #8b5a2b;
+  color: $ss-primary-color;
   margin-left: 16rpx;
 }
 
 // 用户分析卡片
 .user-card {
-  background-color: #fff;
-  border-radius: 16rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
   padding: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
 .user-stats-row {
   display: flex;
   align-items: center;
   padding-bottom: 24rpx;
-  border-bottom: 2rpx solid #f5f5f5;
+  border-bottom: 2rpx dashed rgba(196, 164, 107, 0.2);
 }
 
 .user-stat-item {
@@ -807,18 +901,23 @@ function goToUserStats() {
 .user-stat-value {
   font-size: 36rpx;
   font-weight: 600;
-  color: #333;
+  color: $ss-primary-color;
 }
 
 .user-stat-label {
   font-size: 22rpx;
-  color: #999;
+  color: $ss-text-tertiary;
 }
 
 .user-stat-divider {
   width: 2rpx;
   height: 60rpx;
-  background-color: #f0f0f0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(196, 164, 107, 0.3) 50%,
+    transparent 100%
+  );
 }
 
 // 会员分布
@@ -829,7 +928,7 @@ function goToUserStats() {
 .member-title {
   font-size: 28rpx;
   font-weight: 500;
-  color: #333;
+  color: $ss-text-primary;
   display: block;
   margin-bottom: 20rpx;
 }
@@ -858,22 +957,23 @@ function goToUserStats() {
   width: 16rpx;
   height: 16rpx;
   border-radius: 50%;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.15);
 }
 
 .member-name {
   font-size: 24rpx;
-  color: #666;
+  color: $ss-text-secondary;
 }
 
 .member-count {
   font-size: 22rpx;
-  color: #999;
+  color: $ss-text-tertiary;
 }
 
 .member-bar-wrapper {
   flex: 1;
   height: 16rpx;
-  background-color: #f5f5f5;
+  background: rgba(196, 164, 107, 0.1);
   border-radius: 8rpx;
   overflow: hidden;
 }
@@ -887,8 +987,9 @@ function goToUserStats() {
 .member-percent {
   width: 60rpx;
   font-size: 24rpx;
-  color: #666;
+  color: $ss-text-secondary;
   text-align: right;
+  font-weight: 500;
 }
 
 // 底部间距

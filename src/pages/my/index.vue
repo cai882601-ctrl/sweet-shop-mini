@@ -41,7 +41,7 @@
       <view class="card-body">
         <view class="progress-info">
           <text class="spent">累计消费 ¥{{ memberInfo.totalSpent }}</text>
-          <text class="upgrade-hint" v-if="memberInfo.nextLevel">
+          <text v-if="memberInfo.nextLevel" class="upgrade-hint">
             再消费¥{{ memberInfo.amountToUpgrade }}升{{ getMemberLevelText(memberInfo.nextLevel) }}
           </text>
         </view>
@@ -51,11 +51,7 @@
       </view>
 
       <view class="card-benefits">
-        <text
-          v-for="(benefit, index) in memberInfo.benefits"
-          :key="index"
-          class="benefit-tag"
-        >
+        <text v-for="(benefit, index) in memberInfo.benefits" :key="index" class="benefit-tag">
           {{ benefit }}
         </text>
       </view>
@@ -79,7 +75,9 @@
         >
           <view class="tab-icon-wrapper">
             <text class="tab-icon">{{ tab.icon }}</text>
-            <view class="tab-badge" v-if="tab.count > 0">{{ tab.count > 99 ? '99+' : tab.count }}</view>
+            <view v-if="tab.count > 0" class="tab-badge">
+              {{ tab.count > 99 ? '99+' : tab.count }}
+            </view>
           </view>
           <text class="tab-label">{{ tab.label }}</text>
         </view>
@@ -120,11 +118,15 @@
 
     <!-- 底部安全区 -->
     <view class="safe-bottom"></view>
+
+    <!-- 自定义TabBar -->
+    <TabBar current="/pages/my/index" />
   </view>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
+import TabBar from '@/components/common/TabBar/index.vue'
 
 // 登录状态
 const isLoggedIn = ref(true)
@@ -254,14 +256,15 @@ function handleMenuTap(menu: { action: string; label: string }) {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background-color: #faf8f5;
-  padding-bottom: env(safe-area-inset-bottom);
+  background-color: $ss-bg-color;
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
 }
 
-// 用户信息区
+// 用户信息区 - 暖色渐变背景
 .user-section {
-  background: linear-gradient(135deg, #f5e6d3 0%, #fff8f0 100%);
-  padding: 80rpx 32rpx 40rpx;
+  background: linear-gradient(180deg, $ss-bg-cream 0%, $ss-bg-color 100%);
+  padding: 80rpx 32rpx 48rpx;
+  padding-top: calc(80rpx + env(safe-area-inset-top));
 
   .user-content {
     display: flex;
@@ -271,13 +274,14 @@ function handleMenuTap(menu: { action: string; label: string }) {
   }
 
   .avatar-wrapper {
-    width: 128rpx;
-    height: 128rpx;
+    width: 140rpx;
+    height: 140rpx;
     border-radius: 50%;
     overflow: hidden;
-    background-color: #fff;
-    box-shadow: 0 4rpx 16rpx rgba(139, 69, 19, 0.15);
+    background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+    box-shadow: 0 8rpx 24rpx rgba(196, 164, 107, 0.25);
     flex-shrink: 0;
+    border: 4rpx solid $ss-bg-white;
 
     .avatar {
       width: 100%;
@@ -288,27 +292,27 @@ function handleMenuTap(menu: { action: string; label: string }) {
   .user-info {
     flex: 1;
     min-width: 0;
-    margin-left: 24rpx;
+    margin-left: 28rpx;
 
     .login-hint {
       display: block;
-      font-size: 36rpx;
-      font-weight: 600;
-      color: #333;
+      font-size: 38rpx;
+      font-weight: 700;
+      color: $ss-text-color;
     }
 
     .sub-hint {
       display: block;
-      font-size: 24rpx;
-      color: #999;
+      font-size: $ss-font-sm;
+      color: $ss-text-placeholder;
       margin-top: 8rpx;
     }
 
     .nickname {
       display: block;
-      font-size: 36rpx;
-      font-weight: 600;
-      color: #333;
+      font-size: 38rpx;
+      font-weight: 700;
+      color: $ss-text-color;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -323,13 +327,14 @@ function handleMenuTap(menu: { action: string; label: string }) {
 
     .member-tag {
       display: inline-block;
-      font-size: 22rpx;
-      padding: 6rpx 16rpx;
-      border-radius: 20rpx;
+      font-size: $ss-font-xs;
+      font-weight: 500;
+      padding: 8rpx 20rpx;
+      border-radius: 24rpx;
 
       &.normal {
-        color: #666;
-        background-color: #f0f0f0;
+        color: $ss-text-secondary;
+        background-color: $ss-bg-color;
       }
 
       &.silver {
@@ -338,8 +343,8 @@ function handleMenuTap(menu: { action: string; label: string }) {
       }
 
       &.gold {
-        color: #8b6914;
-        background: linear-gradient(135deg, #fff4d6 0%, #ffe4a0 100%);
+        color: $ss-primary-color;
+        background: linear-gradient(135deg, $ss-primary-light 0%, rgba(196, 164, 107, 0.3) 100%);
       }
 
       &.black {
@@ -349,29 +354,31 @@ function handleMenuTap(menu: { action: string; label: string }) {
     }
 
     .points-tag {
-      font-size: 22rpx;
-      color: #8b4513;
+      font-size: $ss-font-xs;
+      color: $ss-primary-color;
+      font-weight: 500;
     }
   }
 
   .arrow {
-    font-size: 40rpx;
-    color: #ccc;
+    font-size: 48rpx;
+    color: rgba(196, 164, 107, 0.5);
     flex-shrink: 0;
     margin-left: 16rpx;
   }
 }
 
-// 会员卡片
+// 会员卡片 - 品牌色系
 .member-card {
-  margin: -20rpx 32rpx 24rpx;
+  margin: -24rpx 32rpx 24rpx;
   padding: 32rpx;
-  border-radius: 24rpx;
+  border-radius: $ss-radius-lg;
   position: relative;
   overflow: hidden;
+  box-shadow: $ss-shadow-lg;
 
   &.normal {
-    background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+    background: linear-gradient(135deg, #a8a29e 0%, #78716c 100%);
   }
 
   &.silver {
@@ -379,7 +386,7 @@ function handleMenuTap(menu: { action: string; label: string }) {
   }
 
   &.gold {
-    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    background: linear-gradient(135deg, #c4a46b 0%, #9a7b4f 100%);
   }
 
   &.black {
@@ -389,22 +396,23 @@ function handleMenuTap(menu: { action: string; label: string }) {
   .card-header {
     display: flex;
     align-items: center;
-    margin-bottom: 24rpx;
+    margin-bottom: 28rpx;
 
     .level-icon {
-      font-size: 40rpx;
+      font-size: 44rpx;
       margin-right: 12rpx;
     }
 
     .level-text {
-      font-size: 32rpx;
-      font-weight: 600;
+      font-size: 34rpx;
+      font-weight: 700;
       color: #fff;
+      text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
     }
   }
 
   .card-body {
-    margin-bottom: 24rpx;
+    margin-bottom: 28rpx;
 
     .progress-info {
       display: flex;
@@ -413,27 +421,28 @@ function handleMenuTap(menu: { action: string; label: string }) {
       margin-bottom: 16rpx;
 
       .spent {
-        font-size: 26rpx;
-        color: rgba(255, 255, 255, 0.9);
+        font-size: $ss-font-sm;
+        color: rgba(255, 255, 255, 0.95);
       }
 
       .upgrade-hint {
-        font-size: 24rpx;
-        color: rgba(255, 255, 255, 0.7);
+        font-size: $ss-font-xs;
+        color: rgba(255, 255, 255, 0.75);
       }
     }
 
     .progress-bar {
-      height: 12rpx;
+      height: 14rpx;
       background-color: rgba(255, 255, 255, 0.3);
-      border-radius: 6rpx;
+      border-radius: 7rpx;
       overflow: hidden;
 
       .progress-fill {
         height: 100%;
         background-color: #fff;
-        border-radius: 6rpx;
+        border-radius: 7rpx;
         transition: width 0.3s ease;
+        box-shadow: 0 2rpx 8rpx rgba(255, 255, 255, 0.3);
       }
     }
   }
@@ -444,23 +453,26 @@ function handleMenuTap(menu: { action: string; label: string }) {
     gap: 16rpx;
 
     .benefit-tag {
-      font-size: 22rpx;
-      color: rgba(255, 255, 255, 0.9);
+      font-size: $ss-font-xs;
+      color: rgba(255, 255, 255, 0.95);
       background-color: rgba(255, 255, 255, 0.2);
-      padding: 8rpx 20rpx;
-      border-radius: 20rpx;
+      padding: 10rpx 24rpx;
+      border-radius: 24rpx;
+      backdrop-filter: blur(4px);
     }
   }
 }
 
-// 通用卡片样式
+// 通用卡片样式 - 统一圆角和阴影
 .section-card {
   margin: 0 32rpx 24rpx;
-  padding: 24rpx;
-  background-color: #fff;
-  border-radius: 24rpx;
+  padding: 28rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
   width: calc(100% - 64rpx);
   box-sizing: border-box;
+  box-shadow: $ss-shadow-base;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
 // 订单入口
@@ -473,8 +485,8 @@ function handleMenuTap(menu: { action: string; label: string }) {
 
     .section-title {
       font-size: 32rpx;
-      font-weight: 600;
-      color: #333;
+      font-weight: 700;
+      color: $ss-text-color;
     }
 
     .more-btn {
@@ -482,13 +494,13 @@ function handleMenuTap(menu: { action: string; label: string }) {
       align-items: center;
 
       .more-text {
-        font-size: 26rpx;
-        color: #999;
+        font-size: $ss-font-sm;
+        color: $ss-primary-color;
       }
 
       .arrow {
         font-size: 28rpx;
-        color: #ccc;
+        color: $ss-primary-color;
         margin-left: 4rpx;
       }
     }
@@ -503,39 +515,51 @@ function handleMenuTap(menu: { action: string; label: string }) {
       flex-direction: column;
       align-items: center;
       flex: 1;
+      padding: 16rpx 0;
+      border-radius: $ss-radius-md;
+      transition: all 0.2s ease;
+
+      &:active {
+        background-color: $ss-bg-cream;
+      }
 
       .tab-icon-wrapper {
         position: relative;
-        width: 80rpx;
-        height: 80rpx;
+        width: 88rpx;
+        height: 88rpx;
         display: flex;
         align-items: center;
         justify-content: center;
+        background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
+        border-radius: 50%;
 
         .tab-icon {
-          font-size: 48rpx;
+          font-size: 44rpx;
         }
 
         .tab-badge {
           position: absolute;
-          top: -8rpx;
-          right: -8rpx;
-          min-width: 32rpx;
-          height: 32rpx;
-          line-height: 32rpx;
+          top: -4rpx;
+          right: -4rpx;
+          min-width: 36rpx;
+          height: 36rpx;
+          line-height: 36rpx;
           font-size: 20rpx;
-          color: #fff;
-          background-color: #ff4d4f;
-          border-radius: 16rpx;
+          font-weight: 600;
+          color: $ss-text-white;
+          background: $ss-gradient-primary;
+          border-radius: 18rpx;
           text-align: center;
           padding: 0 8rpx;
+          box-shadow: 0 2rpx 8rpx rgba(196, 164, 107, 0.4);
         }
       }
 
       .tab-label {
-        font-size: 24rpx;
-        color: #666;
-        margin-top: 12rpx;
+        font-size: $ss-font-sm;
+        color: $ss-text-secondary;
+        margin-top: 16rpx;
+        font-weight: 500;
       }
     }
   }
@@ -545,31 +569,43 @@ function handleMenuTap(menu: { action: string; label: string }) {
 .assets-section {
   display: flex;
   align-items: center;
-  padding: 32rpx 24rpx;
+  padding: 36rpx 24rpx;
 
   .asset-item {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding: 12rpx 0;
+    border-radius: $ss-radius-md;
+    transition: all 0.2s ease;
+
+    &:active {
+      background-color: $ss-bg-cream;
+    }
 
     .asset-count {
-      font-size: 40rpx;
-      font-weight: 600;
-      color: #8b4513;
+      font-size: 44rpx;
+      font-weight: 700;
+      color: $ss-primary-color;
     }
 
     .asset-label {
-      font-size: 24rpx;
-      color: #666;
+      font-size: $ss-font-sm;
+      color: $ss-text-secondary;
       margin-top: 8rpx;
     }
   }
 
   .asset-divider {
-    width: 1rpx;
-    height: 64rpx;
-    background-color: #f0f0f0;
+    width: 2rpx;
+    height: 72rpx;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(196, 164, 107, 0.3) 50%,
+      transparent 100%
+    );
     flex-shrink: 0;
   }
 }
@@ -582,33 +618,35 @@ function handleMenuTap(menu: { action: string; label: string }) {
   .menu-item {
     display: flex;
     align-items: center;
-    padding: 32rpx 24rpx;
-    border-bottom: 1rpx solid #f5f5f5;
+    padding: 36rpx 28rpx;
+    border-bottom: 1rpx solid rgba(196, 164, 107, 0.12);
+    transition: all 0.2s ease;
 
     &:last-child {
       border-bottom: none;
     }
 
     &:active {
-      background-color: #f9f9f9;
+      background-color: $ss-bg-cream;
     }
 
     .menu-icon {
-      font-size: 40rpx;
-      width: 56rpx;
+      font-size: 44rpx;
+      width: 60rpx;
       flex-shrink: 0;
     }
 
     .menu-label {
       flex: 1;
       font-size: 30rpx;
-      color: #333;
+      color: $ss-text-color;
       min-width: 0;
+      font-weight: 500;
     }
 
     .menu-arrow {
-      font-size: 32rpx;
-      color: #ccc;
+      font-size: 36rpx;
+      color: rgba(196, 164, 107, 0.5);
       flex-shrink: 0;
     }
   }
@@ -616,6 +654,6 @@ function handleMenuTap(menu: { action: string; label: string }) {
 
 // 底部安全区
 .safe-bottom {
-  height: calc(100rpx + env(safe-area-inset-bottom));
+  height: calc(120rpx + env(safe-area-inset-bottom));
 }
 </style>

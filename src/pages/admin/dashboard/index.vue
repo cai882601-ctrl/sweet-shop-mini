@@ -48,18 +48,13 @@
     </view>
 
     <!-- 待办事项 -->
-    <view class="section-card" v-if="todoList.length > 0">
+    <view v-if="todoList.length > 0" class="section-card">
       <view class="section-header">
         <text class="section-icon">🔔</text>
         <text class="section-title">待处理订单</text>
       </view>
       <view class="todo-list">
-        <view
-          v-for="item in todoList"
-          :key="item.type"
-          class="todo-item"
-          @tap="handleTodo(item)"
-        >
+        <view v-for="item in todoList" :key="item.type" class="todo-item" @tap="handleTodo(item)">
           <text class="todo-dot">·</text>
           <text class="todo-text">{{ item.text }}</text>
           <text class="todo-arrow">›</text>
@@ -68,7 +63,7 @@
     </view>
 
     <!-- 库存预警 -->
-    <view class="section-card" v-if="lowStockItems.length > 0">
+    <view v-if="lowStockItems.length > 0" class="section-card">
       <view class="section-header">
         <text class="section-icon">⚠️</text>
         <text class="section-title">库存预警</text>
@@ -166,13 +161,13 @@ function handleScan() {
   uni.scanCode({
     onlyFromCamera: true,
     scanType: ['qrCode', 'barCode'],
-    success: (res) => {
+    success: res => {
       const pickupCode = res.result
       // TODO: 调用核销API验证取货码
       uni.showModal({
         title: '核销确认',
         content: `取货码：${pickupCode}\n\n确认核销该订单吗？`,
-        success: (modalRes) => {
+        success: modalRes => {
           if (modalRes.confirm) {
             // TODO: 调用核销API
             uni.showToast({
@@ -183,7 +178,7 @@ function handleScan() {
         }
       })
     },
-    fail: (err) => {
+    fail: err => {
       if (err.errMsg !== 'scanCode:fail cancel') {
         uni.showToast({
           title: '扫码失败',
@@ -196,9 +191,7 @@ function handleScan() {
 
 // 跳转订单列表
 function goOrderList(status?: string) {
-  const url = status
-    ? `/pages/admin/order/index?status=${status}`
-    : '/pages/admin/order/index'
+  const url = status ? `/pages/admin/order/index?status=${status}` : '/pages/admin/order/index'
   uni.navigateTo({ url })
 }
 
@@ -236,13 +229,14 @@ function handleQuickEntry(entry: { path: string }) {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: $ss-bg-color;
 }
 
 // 顶部区域
 .header {
-  background: linear-gradient(135deg, #8b4513 0%, #a0522d 100%);
-  padding-top: 88rpx;
+  background: $ss-gradient-primary;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: 60rpx;
 
   &__content {
     display: flex;
@@ -253,31 +247,34 @@ function handleQuickEntry(entry: { path: string }) {
 
   .shop-info {
     .shop-name {
-      font-size: 36rpx;
+      font-size: 40rpx;
       font-weight: 600;
-      color: #fff;
+      color: $ss-text-white;
+      text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
     }
 
     .shop-status {
       display: flex;
       align-items: center;
-      margin-top: 12rpx;
+      margin-top: 16rpx;
 
       .status-dot {
         width: 16rpx;
         height: 16rpx;
         border-radius: 50%;
-        background-color: #999;
-        margin-right: 8rpx;
+        background-color: rgba(255, 255, 255, 0.5);
+        margin-right: 10rpx;
+        box-shadow: 0 0 8rpx rgba(255, 255, 255, 0.3);
 
         &.open {
-          background-color: #52c41a;
+          background-color: #6b8e5b;
+          box-shadow: 0 0 12rpx rgba(107, 142, 91, 0.5);
         }
       }
 
       .status-text {
-        font-size: 24rpx;
-        color: rgba(255, 255, 255, 0.8);
+        font-size: 26rpx;
+        color: rgba(255, 255, 255, 0.9);
       }
     }
   }
@@ -286,22 +283,27 @@ function handleQuickEntry(entry: { path: string }) {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background-color: rgba(255, 255, 255, 0.2);
-    padding: 20rpx 32rpx;
-    border-radius: 16rpx;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10rpx);
+    padding: 24rpx 36rpx;
+    border-radius: $ss-radius-lg;
+    border: 1rpx solid rgba(255, 255, 255, 0.3);
+    transition: all 0.2s ease;
 
     &:active {
-      background-color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(0.98);
     }
 
     .scan-icon {
-      font-size: 48rpx;
+      font-size: 52rpx;
     }
 
     .scan-text {
-      font-size: 22rpx;
-      color: #fff;
-      margin-top: 4rpx;
+      font-size: 24rpx;
+      color: $ss-text-white;
+      margin-top: 8rpx;
+      font-weight: 500;
     }
   }
 }
@@ -310,9 +312,10 @@ function handleQuickEntry(entry: { path: string }) {
 .data-card {
   margin: -40rpx 32rpx 24rpx;
   padding: 32rpx;
-  background-color: #fff;
-  border-radius: 24rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-base;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 
   .data-grid {
     display: grid;
@@ -323,36 +326,55 @@ function handleQuickEntry(entry: { path: string }) {
   .data-item {
     display: flex;
     flex-direction: column;
+    padding: 16rpx;
+    border-radius: $ss-radius-md;
+    transition: all 0.2s ease;
 
-    &.highlight .data-value {
-      color: #e67e22;
+    &:active {
+      background: rgba(196, 164, 107, 0.1);
+    }
+
+    &.highlight {
+      background: linear-gradient(
+        135deg,
+        rgba(196, 164, 107, 0.1) 0%,
+        rgba(196, 164, 107, 0.05) 100%
+      );
+
+      .data-value {
+        color: $ss-primary-color;
+      }
     }
 
     .data-label {
       font-size: 24rpx;
-      color: #999;
-      margin-bottom: 8rpx;
+      color: $ss-text-secondary;
+      margin-bottom: 12rpx;
     }
 
     .data-value {
-      font-size: 44rpx;
-      font-weight: 600;
-      color: #333;
+      font-size: 48rpx;
+      font-weight: 700;
+      color: $ss-text-color;
     }
 
     .data-compare {
       display: flex;
       align-items: center;
       font-size: 22rpx;
-      color: #52c41a;
-      margin-top: 8rpx;
+      margin-top: 12rpx;
+      padding: 4rpx 12rpx;
+      border-radius: 16rpx;
+      width: fit-content;
 
       &.up {
-        color: #52c41a;
+        color: #6b8e5b;
+        background: rgba(107, 142, 91, 0.1);
       }
 
       &:not(.up) {
-        color: #ff4d4f;
+        color: #c17a6e;
+        background: rgba(193, 122, 110, 0.1);
       }
     }
   }
@@ -361,24 +383,28 @@ function handleQuickEntry(entry: { path: string }) {
 // 通用卡片
 .section-card {
   margin: 0 32rpx 24rpx;
-  padding: 24rpx;
-  background-color: #fff;
-  border-radius: 24rpx;
+  padding: 28rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 
   .section-header {
     display: flex;
     align-items: center;
-    margin-bottom: 20rpx;
+    margin-bottom: 24rpx;
+    padding-bottom: 20rpx;
+    border-bottom: 1rpx dashed rgba(196, 164, 107, 0.2);
 
     .section-icon {
-      font-size: 36rpx;
-      margin-right: 12rpx;
+      font-size: 40rpx;
+      margin-right: 16rpx;
     }
 
     .section-title {
-      font-size: 30rpx;
+      font-size: 32rpx;
       font-weight: 600;
-      color: #333;
+      color: $ss-text-color;
     }
   }
 }
@@ -388,32 +414,34 @@ function handleQuickEntry(entry: { path: string }) {
   .todo-item {
     display: flex;
     align-items: center;
-    padding: 20rpx 0;
-    border-bottom: 1rpx solid #f5f5f5;
-
-    &:last-child {
-      border-bottom: none;
-    }
+    padding: 24rpx 16rpx;
+    margin: 0 -16rpx;
+    border-radius: $ss-radius-md;
+    transition: all 0.2s ease;
 
     &:active {
-      background-color: #fafafa;
+      background: rgba(196, 164, 107, 0.1);
     }
 
     .todo-dot {
-      font-size: 40rpx;
-      color: #ff4d4f;
-      margin-right: 12rpx;
+      width: 12rpx;
+      height: 12rpx;
+      border-radius: 50%;
+      background: #c17a6e;
+      margin-right: 16rpx;
+      flex-shrink: 0;
     }
 
     .todo-text {
       flex: 1;
       font-size: 28rpx;
-      color: #333;
+      color: $ss-text-color;
     }
 
     .todo-arrow {
       font-size: 32rpx;
-      color: #ccc;
+      color: $ss-primary-color;
+      font-weight: 500;
     }
   }
 }
@@ -423,32 +451,34 @@ function handleQuickEntry(entry: { path: string }) {
   .alert-item {
     display: flex;
     align-items: center;
-    padding: 20rpx 0;
-    border-bottom: 1rpx solid #f5f5f5;
-
-    &:last-child {
-      border-bottom: none;
-    }
+    padding: 24rpx 16rpx;
+    margin: 0 -16rpx;
+    border-radius: $ss-radius-md;
+    transition: all 0.2s ease;
 
     &:active {
-      background-color: #fafafa;
+      background: rgba(196, 164, 107, 0.1);
     }
 
     .alert-dot {
-      font-size: 40rpx;
-      color: #faad14;
-      margin-right: 12rpx;
+      width: 12rpx;
+      height: 12rpx;
+      border-radius: 50%;
+      background: $ss-primary-color;
+      margin-right: 16rpx;
+      flex-shrink: 0;
     }
 
     .alert-text {
       flex: 1;
       font-size: 28rpx;
-      color: #333;
+      color: $ss-text-color;
     }
 
     .alert-arrow {
       font-size: 32rpx;
-      color: #ccc;
+      color: $ss-primary-color;
+      font-weight: 500;
     }
   }
 }
@@ -457,35 +487,42 @@ function handleQuickEntry(entry: { path: string }) {
 .quick-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 32rpx;
+  gap: 24rpx;
 
   .quick-item {
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding: 16rpx;
+    border-radius: $ss-radius-md;
+    transition: all 0.2s ease;
 
     &:active {
-      opacity: 0.7;
+      background: rgba(196, 164, 107, 0.1);
+      transform: scale(0.98);
     }
 
     .quick-icon-wrapper {
-      width: 96rpx;
-      height: 96rpx;
+      width: 100rpx;
+      height: 100rpx;
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: #faf8f5;
-      border-radius: 24rpx;
-      margin-bottom: 12rpx;
+      background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
+      border-radius: $ss-radius-lg;
+      margin-bottom: 16rpx;
+      box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.15);
+      border: 1rpx solid rgba(196, 164, 107, 0.2);
 
       .quick-icon {
-        font-size: 48rpx;
+        font-size: 52rpx;
       }
     }
 
     .quick-label {
-      font-size: 24rpx;
-      color: #666;
+      font-size: 26rpx;
+      color: $ss-text-secondary;
+      font-weight: 500;
     }
   }
 }

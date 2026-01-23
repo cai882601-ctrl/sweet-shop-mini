@@ -17,11 +17,7 @@
         <view class="pickup-code-section">
           <text class="code-title">取货码</text>
           <view class="code-box">
-            <text
-              v-for="(digit, index) in pickupCode.split('')"
-              :key="index"
-              class="code-digit"
-            >
+            <text v-for="(digit, index) in pickupCode.split('')" :key="index" class="code-digit">
               {{ digit }}
             </text>
           </view>
@@ -255,7 +251,7 @@ function cancelOrder() {
   uni.showModal({
     title: '提示',
     content: '确定取消订单吗？',
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         uni.showToast({ title: '订单已取消', icon: 'success' })
         setTimeout(() => {
@@ -274,57 +270,59 @@ function cancelOrder() {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-// 状态区域
+// 状态区域 - 使用暖色渐变
 .status-section {
-  padding: 80rpx 32rpx 60rpx;
+  padding: 100rpx 32rpx 80rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
 
   &.success {
-    background: linear-gradient(180deg, #e8f5e9 0%, $ss-bg-color 100%);
+    background: linear-gradient(180deg, rgba(107, 142, 91, 0.15) 0%, $ss-bg-color 100%);
 
     .status-icon {
-      background-color: #4caf50;
+      background: linear-gradient(135deg, #6b8e5b 0%, #5a7a4a 100%);
+      box-shadow: 0 8rpx 24rpx rgba(107, 142, 91, 0.3);
     }
   }
 
   &.fail {
-    background: linear-gradient(180deg, #fff3e0 0%, $ss-bg-color 100%);
+    background: linear-gradient(180deg, rgba(196, 164, 107, 0.15) 0%, $ss-bg-color 100%);
 
     .status-icon {
-      background-color: #ff9800;
+      background: $ss-gradient-primary;
+      box-shadow: 0 8rpx 24rpx rgba(196, 164, 107, 0.3);
     }
   }
 
   .status-icon {
-    width: 120rpx;
-    height: 120rpx;
+    width: 140rpx;
+    height: 140rpx;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 24rpx;
+    margin-bottom: 32rpx;
 
     .icon-check,
     .icon-warn {
-      font-size: 64rpx;
+      font-size: 72rpx;
       color: $ss-text-white;
       font-weight: bold;
     }
   }
 
   .status-text {
-    font-size: $ss-font-xl;
-    font-weight: 600;
+    font-size: 40rpx;
+    font-weight: 700;
     color: $ss-text-color;
     margin-bottom: 16rpx;
   }
 
   .status-amount {
-    font-size: 56rpx;
-    font-weight: 600;
-    color: $ss-text-color;
+    font-size: 64rpx;
+    font-weight: 700;
+    color: $ss-primary-color;
   }
 
   .status-desc {
@@ -333,46 +331,48 @@ function cancelOrder() {
   }
 }
 
-// 取货信息卡片
+// 取货信息卡片 - 统一卡片风格
 .pickup-card {
   margin: 0 32rpx;
-  background-color: $ss-bg-white;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
   border-radius: $ss-radius-lg;
-  padding: 32rpx;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  padding: 36rpx;
+  box-shadow: $ss-shadow-base;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 }
 
-// 取货码
+// 取货码 - 强调显示
 .pickup-code-section {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: 32rpx;
+  padding-bottom: 36rpx;
 
   .code-title {
     font-size: $ss-font-sm;
     color: $ss-text-secondary;
-    margin-bottom: 20rpx;
+    margin-bottom: 24rpx;
   }
 
   .code-box {
     display: flex;
-    gap: 16rpx;
-    margin-bottom: 16rpx;
+    gap: 20rpx;
+    margin-bottom: 20rpx;
   }
 
   .code-digit {
-    width: 80rpx;
-    height: 100rpx;
-    background-color: $ss-bg-color;
-    border: 2rpx solid $ss-primary-color;
-    border-radius: $ss-radius-sm;
+    width: 88rpx;
+    height: 110rpx;
+    background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
+    border: 3rpx solid $ss-primary-color;
+    border-radius: $ss-radius-md;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 56rpx;
-    font-weight: 600;
+    font-size: 60rpx;
+    font-weight: 700;
     color: $ss-primary-color;
+    box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.2);
   }
 
   .code-hint {
@@ -383,8 +383,13 @@ function cancelOrder() {
 
 .divider {
   height: 1rpx;
-  background-color: $ss-border-light;
-  margin: 8rpx 0 24rpx;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(196, 164, 107, 0.3) 50%,
+    transparent 100%
+  );
+  margin: 8rpx 0 28rpx;
 }
 
 // 取货信息
@@ -392,11 +397,11 @@ function cancelOrder() {
   .info-item {
     display: flex;
     align-items: flex-start;
-    padding: 12rpx 0;
+    padding: 14rpx 0;
 
     .info-icon {
-      font-size: 32rpx;
-      margin-right: 12rpx;
+      font-size: 36rpx;
+      margin-right: 14rpx;
     }
 
     .info-label {
@@ -410,10 +415,12 @@ function cancelOrder() {
       flex: 1;
       font-size: $ss-font-sm;
       color: $ss-text-color;
+      font-weight: 500;
 
       &.address {
         font-size: $ss-font-xs;
-        line-height: 1.5;
+        font-weight: 400;
+        line-height: 1.6;
       }
     }
   }
@@ -423,39 +430,47 @@ function cancelOrder() {
 .pickup-actions {
   display: flex;
   justify-content: center;
-  gap: 48rpx;
+  gap: 60rpx;
   margin-top: 32rpx;
-  padding-top: 24rpx;
-  border-top: 1rpx solid $ss-border-light;
+  padding-top: 28rpx;
+  border-top: 1rpx solid rgba(196, 164, 107, 0.15);
 
   .action-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 16rpx 32rpx;
+    padding: 20rpx 36rpx;
+    border-radius: $ss-radius-md;
+    transition: all 0.2s ease;
+
+    &:active {
+      background-color: $ss-bg-cream;
+    }
 
     .action-icon {
-      font-size: 48rpx;
-      margin-bottom: 8rpx;
+      font-size: 52rpx;
+      margin-bottom: 12rpx;
     }
 
     .action-text {
       font-size: $ss-font-xs;
       color: $ss-text-secondary;
+      font-weight: 500;
     }
   }
 }
 
-// 温馨提示
+// 温馨提示 - 暖色卡片
 .tips-section {
-  margin: 24rpx;
-  padding: 24rpx;
-  background-color: #fff8f0;
-  border-radius: $ss-radius-md;
+  margin: 24rpx 32rpx;
+  padding: 28rpx;
+  background: linear-gradient(135deg, rgba(196, 164, 107, 0.12) 0%, rgba(196, 164, 107, 0.06) 100%);
+  border-radius: $ss-radius-lg;
+  border: 1rpx solid rgba(196, 164, 107, 0.2);
 
   .tips-title {
     font-size: $ss-font-sm;
-    font-weight: 500;
+    font-weight: 600;
     color: $ss-primary-color;
     margin-bottom: 16rpx;
     display: block;
@@ -464,27 +479,29 @@ function cancelOrder() {
   .tips-list {
     display: flex;
     flex-direction: column;
-    gap: 8rpx;
+    gap: 10rpx;
   }
 
   .tips-item {
     font-size: $ss-font-xs;
     color: $ss-text-secondary;
-    line-height: 1.6;
+    line-height: 1.7;
   }
 }
 
-// 订单信息卡片（失败状态）
+// 订单信息卡片（失败状态）- 统一卡片风格
 .order-card {
-  margin: 0 24rpx;
-  background-color: $ss-bg-white;
+  margin: 0 32rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
   border-radius: $ss-radius-lg;
-  padding: 32rpx;
+  padding: 36rpx;
+  box-shadow: $ss-shadow-base;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 
   .order-item {
     display: flex;
     justify-content: space-between;
-    padding: 12rpx 0;
+    padding: 14rpx 0;
 
     .order-label {
       font-size: $ss-font-sm;
@@ -494,9 +511,10 @@ function cancelOrder() {
     .order-value {
       font-size: $ss-font-sm;
       color: $ss-text-color;
+      font-weight: 500;
 
       &.price {
-        font-weight: 500;
+        font-weight: 600;
         color: $ss-primary-color;
       }
     }
@@ -507,14 +525,19 @@ function cancelOrder() {
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8rpx;
-    margin-top: 24rpx;
-    padding: 24rpx;
-    background-color: #fff3e0;
-    border-radius: $ss-radius-sm;
+    gap: 12rpx;
+    margin-top: 28rpx;
+    padding: 28rpx;
+    background: linear-gradient(
+      135deg,
+      rgba(196, 164, 107, 0.15) 0%,
+      rgba(196, 164, 107, 0.08) 100%
+    );
+    border-radius: $ss-radius-md;
+    border: 1rpx solid rgba(196, 164, 107, 0.2);
 
     .countdown-icon {
-      font-size: 28rpx;
+      font-size: 32rpx;
     }
 
     .countdown-text {
@@ -523,9 +546,9 @@ function cancelOrder() {
     }
 
     .countdown-time {
-      font-size: $ss-font-base;
-      font-weight: 500;
-      color: #e67e22;
+      font-size: $ss-font-lg;
+      font-weight: 600;
+      color: $ss-primary-color;
     }
   }
 }

@@ -30,17 +30,17 @@
           <view class="pickup-code-box">
             <text class="code-label">取货码</text>
             <view class="code-digits">
-              <text
-                v-for="(digit, index) in order.pickupCode.split('')"
-                :key="index"
-                class="digit"
-              >{{ digit }}</text>
+              <text v-for="(digit, index) in order.pickupCode.split('')" :key="index" class="digit">
+                {{ digit }}
+              </text>
             </view>
             <text class="code-hint">到店出示此码核销</text>
           </view>
           <view class="pickup-time-info">
             <text class="pickup-icon">📅</text>
-            <text class="pickup-text">{{ order.pickupDateText }} {{ order.pickupPeriodText }}取货</text>
+            <text class="pickup-text">
+              {{ order.pickupDateText }} {{ order.pickupPeriodText }}取货
+            </text>
           </view>
         </template>
 
@@ -88,11 +88,7 @@
       <view class="section">
         <text class="section-title">商品明细</text>
         <view class="product-list">
-          <view
-            v-for="item in order.items"
-            :key="item.productId"
-            class="product-item"
-          >
+          <view v-for="item in order.items" :key="item.productId" class="product-item">
             <image class="product-image" :src="item.image" mode="aspectFill" />
             <view class="product-info">
               <text class="product-name">{{ item.productName }}</text>
@@ -114,13 +110,17 @@
             <text class="price-label">商品金额</text>
             <text class="price-value">¥{{ (order.productAmount / 100).toFixed(2) }}</text>
           </view>
-          <view class="price-row" v-if="order.couponDiscount > 0">
+          <view v-if="order.couponDiscount > 0" class="price-row">
             <text class="price-label">优惠券({{ order.couponName }})</text>
-            <text class="price-value discount">-¥{{ (order.couponDiscount / 100).toFixed(2) }}</text>
+            <text class="price-value discount">
+              -¥{{ (order.couponDiscount / 100).toFixed(2) }}
+            </text>
           </view>
-          <view class="price-row" v-if="order.pointsDiscount > 0">
+          <view v-if="order.pointsDiscount > 0" class="price-row">
             <text class="price-label">积分抵扣({{ order.pointsUsed }}积分)</text>
-            <text class="price-value discount">-¥{{ (order.pointsDiscount / 100).toFixed(2) }}</text>
+            <text class="price-value discount">
+              -¥{{ (order.pointsDiscount / 100).toFixed(2) }}
+            </text>
           </view>
           <view class="price-divider"></view>
           <view class="price-row total">
@@ -145,15 +145,15 @@
             <text class="info-label">下单时间</text>
             <text class="info-value">{{ order.createdAt }}</text>
           </view>
-          <view class="info-row" v-if="order.paidAt">
+          <view v-if="order.paidAt" class="info-row">
             <text class="info-label">支付时间</text>
             <text class="info-value">{{ order.paidAt }}</text>
           </view>
-          <view class="info-row" v-if="order.paidAt">
+          <view v-if="order.paidAt" class="info-row">
             <text class="info-label">支付方式</text>
             <text class="info-value">微信支付</text>
           </view>
-          <view class="info-row" v-if="order.remark">
+          <view v-if="order.remark" class="info-row">
             <text class="info-label">订单备注</text>
             <text class="info-value">{{ order.remark }}</text>
           </view>
@@ -309,14 +309,15 @@ function goPayment() {
 
 // 取消订单
 function cancelOrder() {
-  const content = order.value.status === 'paid'
-    ? '已支付订单取消后，退款将在1-3个工作日内原路返回，确定取消吗？'
-    : '确定取消订单吗？'
+  const content =
+    order.value.status === 'paid'
+      ? '已支付订单取消后，退款将在1-3个工作日内原路返回，确定取消吗？'
+      : '确定取消订单吗？'
 
   uni.showModal({
     title: '提示',
     content,
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         order.value.status = 'cancelled'
         order.value.cancelledAt = new Date().toLocaleString()
@@ -353,9 +354,10 @@ onMounted(() => {
 
 // 顶部导航
 .header {
-  background-color: $ss-bg-white;
+  background: linear-gradient(180deg, $ss-bg-white 0%, $ss-bg-cream 100%);
   padding-top: env(safe-area-inset-top);
   flex-shrink: 0;
+  box-shadow: 0 2rpx 20rpx rgba(196, 164, 107, 0.08);
 
   &__content {
     display: flex;
@@ -365,16 +367,20 @@ onMounted(() => {
   }
 
   .back-btn {
-    width: 60rpx;
-    height: 60rpx;
+    width: 64rpx;
+    height: 64rpx;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: linear-gradient(135deg, $ss-bg-white 0%, rgba(196, 164, 107, 0.1) 100%);
+    border-radius: 50%;
+    box-shadow: 0 2rpx 8rpx rgba(196, 164, 107, 0.15);
 
     .back-icon {
-      font-size: 48rpx;
-      color: $ss-text-color;
-      font-weight: 300;
+      font-size: 40rpx;
+      color: $ss-primary-color;
+      font-weight: 500;
+      margin-right: 4rpx;
     }
   }
 
@@ -385,7 +391,7 @@ onMounted(() => {
   }
 
   .placeholder {
-    width: 60rpx;
+    width: 64rpx;
   }
 }
 
@@ -405,42 +411,51 @@ onMounted(() => {
   align-items: center;
 
   &.pending {
-    background: linear-gradient(180deg, #fff3e0 0%, $ss-bg-color 100%);
+    background: linear-gradient(180deg, rgba(196, 164, 107, 0.2) 0%, $ss-bg-color 100%);
+
+    .status-title {
+      color: $ss-primary-color;
+    }
   }
 
   &.paid {
-    background: linear-gradient(180deg, #e3f2fd 0%, $ss-bg-color 100%);
+    background: linear-gradient(180deg, rgba(196, 164, 107, 0.15) 0%, $ss-bg-color 100%);
   }
 
   &.completed {
-    background: linear-gradient(180deg, #e8f5e9 0%, $ss-bg-color 100%);
+    background: linear-gradient(180deg, rgba(107, 142, 91, 0.15) 0%, $ss-bg-color 100%);
   }
 
   &.cancelled {
-    background: linear-gradient(180deg, #f5f5f5 0%, $ss-bg-color 100%);
+    background: linear-gradient(180deg, rgba(153, 153, 153, 0.1) 0%, $ss-bg-color 100%);
+
+    .status-title {
+      color: $ss-text-secondary;
+    }
   }
 
   .status-icon-wrap {
-    margin-bottom: 16rpx;
+    margin-bottom: 20rpx;
 
     .status-icon {
-      width: 80rpx;
-      height: 80rpx;
+      width: 96rpx;
+      height: 96rpx;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 48rpx;
+      font-size: 52rpx;
+      box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
 
       &.success {
-        background-color: #4caf50;
+        background: linear-gradient(135deg, #6b8e5b 0%, #5a7a4a 100%);
         color: $ss-text-white;
       }
     }
   }
 
   .status-title {
-    font-size: 40rpx;
+    font-size: 44rpx;
     font-weight: 600;
     color: $ss-text-color;
     margin-bottom: 16rpx;
@@ -448,24 +463,31 @@ onMounted(() => {
 
   .status-countdown {
     font-size: $ss-font-sm;
-    color: #ff9800;
+    color: $ss-primary-color;
     margin-bottom: 24rpx;
+    padding: 8rpx 24rpx;
+    background: rgba(196, 164, 107, 0.1);
+    border-radius: 24rpx;
   }
 
   .status-amount {
     display: flex;
     align-items: baseline;
+    padding: 24rpx 48rpx;
+    background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+    border-radius: $ss-radius-lg;
+    box-shadow: $ss-shadow-sm;
 
     .label {
       font-size: $ss-font-sm;
       color: $ss-text-secondary;
-      margin-right: 8rpx;
+      margin-right: 12rpx;
     }
 
     .amount {
-      font-size: 48rpx;
+      font-size: 52rpx;
       font-weight: 600;
-      color: $ss-text-color;
+      color: $ss-primary-color;
     }
   }
 
@@ -483,30 +505,35 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   margin: 24rpx 0;
+  padding: 32rpx 48rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-base;
 
   .code-label {
     font-size: $ss-font-sm;
     color: $ss-text-secondary;
-    margin-bottom: 16rpx;
+    margin-bottom: 20rpx;
   }
 
   .code-digits {
     display: flex;
-    gap: 16rpx;
-    margin-bottom: 16rpx;
+    gap: 20rpx;
+    margin-bottom: 20rpx;
 
     .digit {
-      width: 80rpx;
-      height: 100rpx;
-      background-color: $ss-bg-white;
-      border: 2rpx solid #8b5a2b;
-      border-radius: $ss-radius-sm;
+      width: 88rpx;
+      height: 112rpx;
+      background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
+      border: 3rpx solid $ss-primary-color;
+      border-radius: $ss-radius-md;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 56rpx;
-      font-weight: 600;
-      color: #8b5a2b;
+      font-size: 60rpx;
+      font-weight: 700;
+      color: $ss-primary-color;
+      box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.2);
     }
   }
 
@@ -519,16 +546,20 @@ onMounted(() => {
 .pickup-time-info {
   display: flex;
   align-items: center;
-  margin-top: 16rpx;
+  margin-top: 20rpx;
+  padding: 16rpx 32rpx;
+  background: rgba(196, 164, 107, 0.1);
+  border-radius: 32rpx;
 
   .pickup-icon {
     font-size: 32rpx;
-    margin-right: 8rpx;
+    margin-right: 12rpx;
   }
 
   .pickup-text {
     font-size: $ss-font-sm;
-    color: #8b5a2b;
+    color: $ss-primary-color;
+    font-weight: 500;
   }
 }
 
@@ -539,37 +570,51 @@ onMounted(() => {
   margin: 24rpx 32rpx;
   margin-right: 32rpx;
   width: calc(100% - 64rpx);
-  padding: 24rpx;
-  background-color: $ss-bg-white;
-  border-radius: $ss-radius-md;
+  padding: 28rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
 
   .section-title {
     font-size: $ss-font-base;
-    font-weight: 500;
+    font-weight: 600;
     color: $ss-text-color;
-    margin-bottom: 20rpx;
-    display: block;
+    margin-bottom: 24rpx;
+    display: flex;
+    align-items: center;
+
+    &::before {
+      content: '';
+      width: 6rpx;
+      height: 28rpx;
+      background: $ss-gradient-primary;
+      border-radius: 3rpx;
+      margin-right: 16rpx;
+    }
   }
 }
 
 // 店铺卡片
 .store-card {
   .store-info {
-    margin-bottom: 24rpx;
+    margin-bottom: 28rpx;
+    padding-bottom: 24rpx;
+    border-bottom: 1rpx dashed rgba(196, 164, 107, 0.2);
 
     .store-name {
       display: flex;
       align-items: center;
-      margin-bottom: 12rpx;
+      margin-bottom: 16rpx;
 
       .store-icon {
-        font-size: 32rpx;
-        margin-right: 8rpx;
+        font-size: 36rpx;
+        margin-right: 12rpx;
       }
 
       .name-text {
         font-size: $ss-font-base;
-        font-weight: 500;
+        font-weight: 600;
         color: $ss-text-color;
       }
     }
@@ -577,15 +622,17 @@ onMounted(() => {
     .store-address {
       font-size: $ss-font-sm;
       color: $ss-text-secondary;
-      line-height: 1.5;
+      line-height: 1.6;
       margin-bottom: 8rpx;
       display: block;
+      padding-left: 48rpx;
     }
 
     .store-hours {
       font-size: $ss-font-xs;
       color: $ss-text-placeholder;
       display: block;
+      padding-left: 48rpx;
     }
   }
 
@@ -598,22 +645,31 @@ onMounted(() => {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16rpx;
-      background-color: $ss-bg-color;
-      border-radius: $ss-radius-sm;
+      padding: 20rpx;
+      background: $ss-bg-cream;
+      border-radius: $ss-radius-md;
+      border: 1rpx solid rgba(196, 164, 107, 0.2);
+      transition: all 0.2s ease;
+
+      &:active {
+        transform: scale(0.98);
+      }
 
       .btn-icon {
-        font-size: 32rpx;
-        margin-right: 8rpx;
+        font-size: 36rpx;
+        margin-right: 12rpx;
       }
 
       .btn-text {
         font-size: $ss-font-sm;
         color: $ss-text-secondary;
+        font-weight: 500;
       }
 
       &.primary {
-        background-color: $ss-primary-color;
+        background: $ss-gradient-primary;
+        border: none;
+        box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.3);
 
         .btn-text {
           color: $ss-text-white;
@@ -629,24 +685,30 @@ onMounted(() => {
     width: 100%;
     box-sizing: border-box;
     display: flex;
-    padding: 16rpx 0;
-    border-bottom: 1rpx solid $ss-border-light;
+    padding: 20rpx 0;
+    border-bottom: 1rpx solid rgba(196, 164, 107, 0.1);
 
     &:last-child {
       border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    &:first-child {
+      padding-top: 0;
     }
 
     .product-image {
-      width: 120rpx;
-      height: 120rpx;
-      border-radius: $ss-radius-sm;
+      width: 140rpx;
+      height: 140rpx;
+      border-radius: $ss-radius-md;
       flex-shrink: 0;
+      box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
     }
 
     .product-info {
       flex: 1;
       min-width: 0;
-      margin-left: 20rpx;
+      margin-left: 24rpx;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -654,16 +716,19 @@ onMounted(() => {
       .product-name {
         font-size: $ss-font-sm;
         color: $ss-text-color;
-        line-height: 1.4;
+        line-height: 1.5;
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        white-space: normal;
       }
 
       .product-price-row {
         display: flex;
         align-items: center;
-        margin-top: 12rpx;
+        margin-top: 16rpx;
 
         .product-price {
           font-size: $ss-font-sm;
@@ -674,14 +739,17 @@ onMounted(() => {
           font-size: $ss-font-sm;
           color: $ss-text-placeholder;
           margin-left: 16rpx;
+          padding: 4rpx 12rpx;
+          background: rgba(196, 164, 107, 0.1);
+          border-radius: 16rpx;
         }
 
         .product-subtotal {
           flex-shrink: 0;
           margin-left: auto;
-          font-size: $ss-font-sm;
-          font-weight: 500;
-          color: $ss-text-color;
+          font-size: $ss-font-base;
+          font-weight: 600;
+          color: $ss-primary-color;
         }
       }
     }
@@ -696,7 +764,7 @@ onMounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12rpx 0;
+    padding: 16rpx 0;
 
     .price-label {
       flex: 1;
@@ -709,33 +777,40 @@ onMounted(() => {
       flex-shrink: 0;
       font-size: $ss-font-sm;
       color: $ss-text-color;
+      font-weight: 500;
 
       &.discount {
-        color: $ss-error-color;
+        color: #6b8e5b;
+        font-weight: 500;
       }
     }
 
     &.total {
-      padding-top: 20rpx;
+      padding-top: 24rpx;
 
       .price-label {
         font-size: $ss-font-base;
         color: $ss-text-color;
-        font-weight: 500;
+        font-weight: 600;
       }
 
       .price-value {
-        font-size: $ss-font-lg;
+        font-size: 40rpx;
         color: $ss-primary-color;
-        font-weight: 600;
+        font-weight: 700;
       }
     }
   }
 
   .price-divider {
     height: 1rpx;
-    background-color: $ss-border-light;
-    margin: 8rpx 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(196, 164, 107, 0.3) 50%,
+      transparent 100%
+    );
+    margin: 12rpx 0;
   }
 }
 
@@ -747,7 +822,7 @@ onMounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12rpx 0;
+    padding: 14rpx 0;
 
     .info-label {
       flex-shrink: 0;
@@ -775,9 +850,10 @@ onMounted(() => {
         margin-left: 16rpx;
         font-size: $ss-font-xs;
         color: $ss-primary-color;
-        padding: 4rpx 12rpx;
-        border: 1rpx solid $ss-primary-color;
-        border-radius: $ss-radius-sm;
+        padding: 8rpx 16rpx;
+        background: rgba(196, 164, 107, 0.1);
+        border-radius: 20rpx;
+        font-weight: 500;
       }
     }
 
@@ -804,28 +880,36 @@ onMounted(() => {
   box-sizing: border-box;
   display: flex;
   justify-content: flex-end;
-  gap: 16rpx;
-  padding: 20rpx 32rpx;
-  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
-  background-color: $ss-bg-white;
-  box-shadow: 0 -2rpx 20rpx rgba(0, 0, 0, 0.08);
+  gap: 20rpx;
+  padding: 24rpx 32rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, $ss-bg-white 100%);
+  box-shadow: 0 -4rpx 24rpx rgba(196, 164, 107, 0.1);
   z-index: 100;
+  backdrop-filter: blur(20rpx);
 
   .bottom-btn {
     flex-shrink: 0;
-    padding: 16rpx 32rpx;
-    border-radius: $ss-radius-sm;
+    padding: 20rpx 40rpx;
+    border-radius: 40rpx;
     font-size: $ss-font-sm;
+    font-weight: 500;
+    transition: all 0.2s ease;
+
+    &:active {
+      transform: scale(0.98);
+    }
 
     &.primary {
-      background-color: $ss-primary-color;
+      background: $ss-gradient-primary;
       color: $ss-text-white;
+      box-shadow: 0 4rpx 16rpx rgba(196, 164, 107, 0.4);
     }
 
     &.secondary {
-      background-color: $ss-bg-color;
+      background: $ss-bg-cream;
       color: $ss-text-secondary;
-      border: 1rpx solid $ss-border-color;
+      border: 1rpx solid rgba(196, 164, 107, 0.3);
     }
   }
 }

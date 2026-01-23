@@ -20,7 +20,7 @@
       </view>
 
       <!-- 商品列表 -->
-      <view class="cart-list" v-if="cartItems.length > 0">
+      <view v-if="cartItems.length > 0" class="cart-list">
         <view
           v-for="item in cartItems"
           :key="item.id"
@@ -53,7 +53,7 @@
                 </view>
 
                 <!-- 数量控制 -->
-                <view class="quantity-control" v-if="item.stock > 0 && !isEditMode">
+                <view v-if="item.stock > 0 && !isEditMode" class="quantity-control">
                   <view
                     class="qty-btn minus"
                     :class="{ disabled: item.quantity <= 1 }"
@@ -72,7 +72,7 @@
                 </view>
 
                 <!-- 售罄提示 -->
-                <view class="soldout-tag" v-if="item.stock === 0">
+                <view v-if="item.stock === 0" class="soldout-tag">
                   <text>已售罄</text>
                 </view>
               </view>
@@ -87,18 +87,14 @@
       </view>
 
       <!-- 失效商品区 -->
-      <view class="invalid-section" v-if="invalidItems.length > 0">
+      <view v-if="invalidItems.length > 0" class="invalid-section">
         <view class="invalid-header" @tap="toggleInvalidExpand">
           <text class="invalid-title">失效商品 ({{ invalidItems.length }})</text>
           <text class="invalid-arrow">{{ invalidExpanded ? '▲' : '▼' }}</text>
           <text class="clear-btn" @tap.stop="clearInvalidItems">清空</text>
         </view>
-        <view class="invalid-list" v-if="invalidExpanded">
-          <view
-            v-for="item in invalidItems"
-            :key="item.id"
-            class="invalid-item"
-          >
+        <view v-if="invalidExpanded" class="invalid-list">
+          <view v-for="item in invalidItems" :key="item.id" class="invalid-item">
             <image class="product-image" :src="item.image" mode="aspectFill" />
             <view class="product-info">
               <text class="product-name">{{ item.name }}</text>
@@ -125,7 +121,9 @@
           <template v-if="!isEditMode">
             <text class="total-label">合计:</text>
             <SsPrice :value="totalAmount" size="medium" />
-            <text class="saved-text" v-if="savedAmount > 0">已省¥{{ (savedAmount / 100).toFixed(2) }}</text>
+            <text v-if="savedAmount > 0" class="saved-text">
+              已省¥{{ (savedAmount / 100).toFixed(2) }}
+            </text>
           </template>
         </view>
 
@@ -154,7 +152,7 @@
     </template>
 
     <!-- 空购物车 -->
-    <view class="empty-wrapper" v-else>
+    <view v-else class="empty-wrapper">
       <SsEmpty
         type="cart"
         hint="快去挑选喜欢的甜品吧"
@@ -163,6 +161,9 @@
         @action="goHome"
       />
     </view>
+
+    <!-- 自定义TabBar -->
+    <TabBar current="/pages/cart/index" />
   </view>
 </template>
 
@@ -171,6 +172,7 @@ import { ref, computed } from 'vue'
 import SsPrice from '@/components/common/Price/index.vue'
 import SsButton from '@/components/common/Button/index.vue'
 import SsEmpty from '@/components/common/Empty/index.vue'
+import TabBar from '@/components/common/TabBar/index.vue'
 
 interface CartItem {
   id: string
@@ -312,7 +314,7 @@ function toggleEditMode() {
 function showDatePicker() {
   uni.showActionSheet({
     itemList: ['明天取货', '后天取货'],
-    success: (res) => {
+    success: res => {
       pickupDate.value = res.tapIndex === 0 ? 'tomorrow' : 'dayAfter'
     }
   })
@@ -351,7 +353,7 @@ function deleteItem(item: CartItem) {
   uni.showModal({
     title: '提示',
     content: '确定删除该商品吗？',
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         const index = cartItems.value.findIndex(i => i.id === item.id)
         if (index > -1) {
@@ -365,16 +367,14 @@ function deleteItem(item: CartItem) {
 
 // 删除选中商品
 function deleteSelected() {
-  const selectedIds = cartItems.value
-    .filter(item => item.selected)
-    .map(item => item.id)
+  const selectedIds = cartItems.value.filter(item => item.selected).map(item => item.id)
 
   if (selectedIds.length === 0) return
 
   uni.showModal({
     title: '提示',
     content: `确定删除选中的 ${selectedIds.length} 个商品吗？`,
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         cartItems.value = cartItems.value.filter(item => !selectedIds.includes(item.id))
         uni.showToast({ title: '已删除', icon: 'success' })
@@ -394,7 +394,7 @@ function clearInvalidItems() {
   uni.showModal({
     title: '提示',
     content: '确定清空所有失效商品吗？',
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         invalidItems.value = []
         uni.showToast({ title: '已清空', icon: 'success' })
@@ -428,68 +428,83 @@ function goHome() {
 .page {
   min-height: 100vh;
   background-color: $ss-bg-color;
-  // 底部留出空间：结算栏高度(约120rpx) + TabBar高度(约100rpx) + 安全区域
   padding-bottom: calc(240rpx + env(safe-area-inset-bottom));
 }
 
-// 顶部导航
+// 顶部导航 - 温暖渐变背景
 .header {
-  background-color: $ss-bg-white;
+  background: linear-gradient(180deg, $ss-bg-cream 0%, $ss-bg-color 100%);
   padding-top: env(safe-area-inset-top);
 
   &__content {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 24rpx 32rpx;
+    padding: 32rpx;
   }
 
   .title {
-    font-size: $ss-font-xl;
+    font-size: 40rpx;
     font-weight: 600;
-    color: $ss-text-color;
+    color: $ss-accent-color;
   }
 
   .manage-btn {
     font-size: $ss-font-base;
     color: $ss-primary-color;
+    padding: 8rpx 24rpx;
+    background-color: rgba(196, 164, 107, 0.15);
+    border-radius: $ss-radius-full;
   }
 }
 
-// 日期选择栏
+// 日期选择栏 - 卡片式设计
 .date-bar {
   display: flex;
   align-items: center;
-  padding: 20rpx 32rpx;
-  background-color: $ss-bg-white;
-  border-bottom: 1rpx solid $ss-border-light;
+  margin: 24rpx 32rpx;
+  padding: 24rpx 28rpx;
+  background: linear-gradient(135deg, $ss-bg-cream 0%, $ss-primary-light 100%);
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
 
   .date-icon {
-    font-size: 32rpx;
-    margin-right: 12rpx;
+    font-size: 36rpx;
+    margin-right: 16rpx;
   }
 
   .date-text {
-    font-size: $ss-font-base;
-    color: $ss-text-color;
+    flex: 1;
+    font-size: $ss-font-md;
+    font-weight: 500;
+    color: $ss-accent-color;
   }
 
   .date-arrow {
-    margin-left: 8rpx;
-    font-size: 20rpx;
-    color: $ss-text-placeholder;
+    font-size: 24rpx;
+    color: $ss-primary-color;
+    padding: 8rpx 16rpx;
+    background-color: rgba(255, 255, 255, 0.6);
+    border-radius: $ss-radius-base;
   }
 }
 
 // 购物车列表
 .cart-list {
-  padding: 16rpx 32rpx;
+  padding: 0 32rpx;
 }
 
+// 商品卡片 - 奶油色背景、大圆角、柔和阴影
 .cart-item {
-  margin-bottom: 16rpx;
-  border-radius: $ss-radius-md;
+  margin-bottom: 24rpx;
+  border-radius: $ss-radius-lg;
   overflow: hidden;
+  box-shadow: $ss-shadow-base;
+  transition: all 0.3s ease;
+
+  &:active {
+    transform: scale(0.995);
+  }
 
   &.disabled {
     opacity: 0.6;
@@ -504,53 +519,59 @@ function goHome() {
     flex: 1;
     display: flex;
     padding: 24rpx;
+    background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
   }
 
   .checkbox {
-    width: 44rpx;
-    height: 44rpx;
-    border: 2rpx solid $ss-border-color;
+    width: 48rpx;
+    height: 48rpx;
+    border: 3rpx solid $ss-border-color;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-right: 20rpx;
     flex-shrink: 0;
-    margin-top: 20rpx;
+    margin-top: 16rpx;
+    transition: all 0.2s ease;
 
     text {
       color: $ss-text-white;
-      font-size: 24rpx;
+      font-size: 26rpx;
+      font-weight: 600;
     }
 
     &.checked {
-      background-color: $ss-primary-color;
+      background: $ss-gradient-primary;
       border-color: $ss-primary-color;
+      box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.4);
     }
 
     &.disabled {
-      border-color: $ss-border-color;
+      border-color: $ss-border-light;
       background-color: $ss-border-light;
     }
   }
 
   .product-image {
-    width: 160rpx;
-    height: 160rpx;
-    border-radius: $ss-radius-sm;
+    width: 180rpx;
+    height: 180rpx;
+    border-radius: $ss-radius-md;
     flex-shrink: 0;
+    box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
   }
 
   .product-info {
     flex: 1;
-    margin-left: 20rpx;
+    margin-left: 24rpx;
     display: flex;
     flex-direction: column;
 
     .product-name {
-      font-size: $ss-font-base;
+      font-size: $ss-font-md;
+      font-weight: 500;
       color: $ss-text-color;
-      line-height: 1.4;
+      line-height: 1.5;
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
@@ -560,15 +581,19 @@ function goHome() {
     .product-meta {
       display: flex;
       align-items: center;
-      margin-top: 12rpx;
+      margin-top: 16rpx;
 
       .stock-text {
         margin-left: 16rpx;
         font-size: $ss-font-xs;
-        color: $ss-text-placeholder;
+        color: $ss-text-tertiary;
+        padding: 4rpx 12rpx;
+        background-color: rgba(0, 0, 0, 0.04);
+        border-radius: $ss-radius-sm;
 
         &.stock--low {
           color: $ss-warning-color;
+          background-color: rgba(250, 173, 20, 0.1);
         }
 
         &.stock--empty {
@@ -577,83 +602,111 @@ function goHome() {
       }
     }
 
+    // 数量控制 - 焦糖色风格
     .quantity-control {
       display: flex;
       align-items: center;
       margin-top: auto;
-      padding-top: 12rpx;
+      padding-top: 16rpx;
 
       .qty-btn {
-        width: 52rpx;
-        height: 52rpx;
+        width: 56rpx;
+        height: 56rpx;
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: $ss-bg-color;
-        border-radius: $ss-radius-sm;
+        background-color: $ss-bg-cream;
+        border-radius: $ss-radius-base;
+        transition: all 0.2s ease;
+
+        &:active {
+          background-color: $ss-primary-light;
+        }
 
         text {
-          font-size: 32rpx;
-          color: $ss-text-color;
+          font-size: 36rpx;
+          color: $ss-primary-color;
+          font-weight: 500;
         }
 
         &.disabled {
+          background-color: $ss-bg-color;
           text {
             color: $ss-text-placeholder;
+          }
+        }
+
+        &.plus {
+          background: $ss-gradient-primary;
+          text {
+            color: $ss-text-white;
+          }
+
+          &.disabled {
+            background: $ss-bg-color;
+            text {
+              color: $ss-text-placeholder;
+            }
           }
         }
       }
 
       .qty-num {
-        min-width: 64rpx;
+        min-width: 72rpx;
         text-align: center;
-        font-size: $ss-font-base;
+        font-size: $ss-font-lg;
+        font-weight: 600;
         color: $ss-text-color;
       }
     }
 
     .soldout-tag {
       margin-top: auto;
-      padding-top: 12rpx;
+      padding-top: 16rpx;
 
       text {
         font-size: $ss-font-sm;
         color: $ss-text-placeholder;
         background-color: $ss-bg-color;
-        padding: 4rpx 16rpx;
-        border-radius: $ss-radius-sm;
+        padding: 8rpx 20rpx;
+        border-radius: $ss-radius-full;
       }
     }
   }
 
+  // 删除按钮
   .delete-btn {
-    width: 120rpx;
+    width: 140rpx;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: $ss-error-color;
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
 
     text {
       color: $ss-text-white;
       font-size: $ss-font-base;
+      font-weight: 500;
     }
   }
 }
 
-// 失效商品区
+// 失效商品区 - 卡片化
 .invalid-section {
-  margin: 16rpx;
+  margin: 24rpx 32rpx;
   background-color: $ss-bg-white;
-  border-radius: $ss-radius-md;
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
+  overflow: hidden;
 
   .invalid-header {
     display: flex;
     align-items: center;
-    padding: 24rpx;
-    border-bottom: 1rpx solid $ss-border-light;
+    padding: 28rpx;
+    background-color: $ss-bg-cream;
 
     .invalid-title {
       font-size: $ss-font-base;
+      font-weight: 500;
       color: $ss-text-secondary;
     }
 
@@ -667,27 +720,30 @@ function goHome() {
       margin-left: auto;
       font-size: $ss-font-sm;
       color: $ss-primary-color;
+      padding: 8rpx 20rpx;
+      background-color: rgba(196, 164, 107, 0.1);
+      border-radius: $ss-radius-full;
     }
   }
 
   .invalid-list {
-    padding: 16rpx 24rpx;
+    padding: 20rpx 28rpx;
   }
 
   .invalid-item {
     display: flex;
-    padding: 12rpx 0;
-    opacity: 0.6;
+    padding: 16rpx 0;
+    opacity: 0.7;
 
     .product-image {
       width: 100rpx;
       height: 100rpx;
-      border-radius: $ss-radius-sm;
+      border-radius: $ss-radius-md;
     }
 
     .product-info {
       flex: 1;
-      margin-left: 16rpx;
+      margin-left: 20rpx;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -706,32 +762,30 @@ function goHome() {
   }
 }
 
-// 底部结算栏 - 固定在TabBar上方
+// 底部结算栏 - 优化样式
 .bottom-bar {
   position: fixed;
   bottom: calc(50px + env(safe-area-inset-bottom));
   left: 0;
   right: 0;
-  height: 100rpx;
+  height: 120rpx;
   display: flex;
   align-items: center;
-  padding: 0 24rpx;
+  padding: 0 32rpx;
   background-color: $ss-bg-white;
-  box-shadow: 0 -2rpx 20rpx rgba(0, 0, 0, 0.08);
+  box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
   z-index: 100;
 
-  // 左侧区域：全选
   &__left {
     flex-shrink: 0;
   }
 
-  // 中间区域：合计金额（自动撑开）
   &__center {
     flex: 1;
     display: flex;
     align-items: baseline;
     justify-content: flex-end;
-    padding: 0 20rpx;
+    padding: 0 24rpx;
 
     .total-label {
       font-size: $ss-font-sm;
@@ -741,12 +795,14 @@ function goHome() {
 
     .saved-text {
       font-size: $ss-font-xs;
-      color: $ss-warning-color;
+      color: #52c41a;
       margin-left: 12rpx;
+      padding: 4rpx 12rpx;
+      background-color: rgba(82, 196, 26, 0.1);
+      border-radius: $ss-radius-sm;
     }
   }
 
-  // 右侧区域：操作按钮
   &__right {
     flex-shrink: 0;
   }
@@ -756,28 +812,31 @@ function goHome() {
     align-items: center;
 
     .checkbox {
-      width: 40rpx;
-      height: 40rpx;
-      border: 2rpx solid $ss-border-color;
+      width: 44rpx;
+      height: 44rpx;
+      border: 3rpx solid $ss-border-color;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: all 0.2s ease;
 
       text {
         color: $ss-text-white;
-        font-size: 22rpx;
+        font-size: 24rpx;
+        font-weight: 600;
       }
 
       &.checked {
-        background-color: $ss-primary-color;
+        background: $ss-gradient-primary;
         border-color: $ss-primary-color;
+        box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.4);
       }
     }
 
     .select-text {
-      margin-left: 12rpx;
-      font-size: $ss-font-sm;
+      margin-left: 16rpx;
+      font-size: $ss-font-base;
       color: $ss-text-secondary;
     }
   }

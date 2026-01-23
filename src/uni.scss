@@ -5,25 +5,40 @@
  * 这里定义的变量可以在所有 vue 文件中直接使用
  */
 
-// ==================== 品牌色 ====================
-$ss-primary-color: #8B4513;           // 主色 - 焦糖棕
-$ss-primary-light: #A0522D;           // 主色浅
-$ss-primary-dark: #6B3410;            // 主色深
+// ==================== 新版品牌色系 ====================
+// 奶油白+焦糖色主题，温暖柔和的甜品风格
 
-// ==================== 背景色 ====================
-$ss-bg-color: #FAF8F5;                // 页面背景 - 奶油色
-$ss-bg-white: #FFFFFF;                // 白色背景
-$ss-bg-card: #FFFFFF;                 // 卡片背景
+// 主色调
+$ss-primary-color: #C4A46B;           // 主色 - 焦糖色（品牌主色）
+$ss-primary-light: #E8D5B7;           // 浅焦糖色
+$ss-primary-dark: #A8905B;            // 深焦糖色
+
+// 强调色
+$ss-accent-color: #5D4037;            // 强调色 - 巧克力色
+$ss-accent-light: #8B5A3C;            // 浅巧克力色
+
+// 背景色系
+$ss-bg-color: #FDF8F3;                // 页面背景 - 奶油白
+$ss-bg-cream: #F5EDE4;                // 卡片背景 - 奶油色
+$ss-bg-white: #FFFFFF;                // 纯白色背景
+$ss-bg-card: #FFFFFF;                 // 卡片背景（纯白）
+
+// 兼容旧变量（避免已有代码报错）
+$ss-primary-brown: #8B4513;           // 旧主色（已弃用）
 
 // ==================== 文字色 ====================
 $ss-text-color: #333333;              // 主文字
 $ss-text-secondary: #666666;          // 次要文字
+$ss-text-tertiary: #999999;           // 辅助文字
 $ss-text-placeholder: #999999;        // 提示文字
 $ss-text-white: #FFFFFF;              // 白色文字
+$ss-text-primary: $ss-primary-color;  // 主题色文字
+$ss-text-accent: $ss-accent-color;    // 强调色文字
 
 // ==================== 边框色 ====================
-$ss-border-color: #F0F0F0;            // 边框色
+$ss-border-color: #E8D5B7;            // 边框色（浅焦糖）
 $ss-border-light: #F5F5F5;            // 浅边框
+$ss-border-base: #E0E0E0;             // 基础边框
 
 // ==================== 功能色 ====================
 $ss-success-color: #52C41A;           // 成功
@@ -50,6 +65,7 @@ $ss-radius-sm: 8rpx;
 $ss-radius-base: 12rpx;
 $ss-radius-md: 16rpx;
 $ss-radius-lg: 24rpx;
+$ss-radius-xl: 32rpx;
 $ss-radius-full: 9999rpx;
 
 // ==================== 间距 ====================
@@ -62,8 +78,15 @@ $ss-spacing-xl: 48rpx;
 
 // ==================== 阴影 ====================
 $ss-shadow-sm: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
-$ss-shadow-base: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+$ss-shadow-base: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+$ss-shadow-md: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
 $ss-shadow-lg: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+
+// ==================== 渐变色 ====================
+$ss-gradient-primary: linear-gradient(135deg, #C4A46B 0%, #A8905B 100%);
+$ss-gradient-warm: linear-gradient(135deg, #F5EDE4 0%, #E8D5B7 100%);
+$ss-gradient-orange: linear-gradient(135deg, #E67E22 0%, #D35400 100%);
+$ss-gradient-green: linear-gradient(135deg, #52C41A 0%, #3FA714 100%);
 
 // ==================== uni-app 默认变量覆盖 ====================
 $uni-color-primary: $ss-primary-color;

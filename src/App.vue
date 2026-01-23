@@ -25,7 +25,8 @@ page {
   background-color: $ss-bg-color;
   font-size: $ss-font-base;
   color: $ss-text-color;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 // 安全区域

@@ -33,14 +33,14 @@ export const MEMBER_LEVEL = {
 
 // 库存状态阈值
 export const STOCK_THRESHOLD = {
-  LOW: 5,    // 库存紧张阈值
-  EMPTY: 0   // 售罄阈值
+  LOW: 5, // 库存紧张阈值
+  EMPTY: 0 // 售罄阈值
 } as const
 
 // 订单超时时间（毫秒）
 export const ORDER_TIMEOUT = 30 * 60 * 1000 // 30分钟
 
-// 页面路径
+// 页面路径 - 用户端
 export const PAGE_PATH = {
   INDEX: '/pages/index/index',
   CART: '/pages/cart/index',
@@ -50,6 +50,17 @@ export const PAGE_PATH = {
   ORDER_CONFIRM: '/pages/order/confirm',
   ORDER_RESULT: '/pages/order/result',
   ORDER_DETAIL: '/pages/order/detail'
+} as const
+
+// 页面路径 - 商家端 (分包)
+export const ADMIN_PAGE_PATH = {
+  DASHBOARD: '/pages/admin/dashboard/index',
+  ORDER: '/pages/admin/order/index',
+  PRODUCT: '/pages/admin/product/index',
+  STOCK: '/pages/admin/stock/index',
+  MARKETING: '/pages/admin/marketing/index',
+  STATS: '/pages/admin/stats/index',
+  MY: '/pages/admin/my/index'
 } as const
 
 // 存储键名

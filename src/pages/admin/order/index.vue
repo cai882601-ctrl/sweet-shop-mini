@@ -5,13 +5,13 @@
       <view class="search-bar">
         <text class="search-icon">🔍</text>
         <input
-          class="search-input"
           v-model="searchKeyword"
+          class="search-input"
           placeholder="搜索订单号/取货码/手机号"
           confirm-type="search"
           @confirm="doSearch"
         />
-        <text class="clear-btn" v-if="searchKeyword" @tap="clearSearch">✕</text>
+        <text v-if="searchKeyword" class="clear-btn" @tap="clearSearch">✕</text>
       </view>
     </view>
 
@@ -40,7 +40,7 @@
             @tap="switchStatus(tab.status)"
           >
             <text class="tab-label">{{ tab.label }}</text>
-            <text class="tab-count" v-if="tab.count > 0">({{ tab.count }})</text>
+            <text v-if="tab.count > 0" class="tab-count">({{ tab.count }})</text>
           </view>
         </view>
       </scroll-view>
@@ -66,24 +66,22 @@
           <view class="card-header">
             <view class="pickup-code">#{{ order.pickupCode }}</view>
             <view class="header-right">
-              <text class="order-status" :class="order.status">{{ getStatusText(order.status) }}</text>
+              <text class="order-status" :class="order.status">
+                {{ getStatusText(order.status) }}
+              </text>
               <text class="order-time">{{ order.orderTime }}</text>
             </view>
           </view>
 
           <!-- 待付款倒计时 -->
-          <view class="countdown-bar" v-if="order.status === 'pending'">
+          <view v-if="order.status === 'pending'" class="countdown-bar">
             <text class="countdown-icon">⏰</text>
             <text class="countdown-text">剩余 {{ order.countdown || '25:00' }} 支付</text>
           </view>
 
           <!-- 商品列表 -->
           <view class="card-items">
-            <view
-              v-for="(item, index) in order.items"
-              :key="index"
-              class="item-row"
-            >
+            <view v-for="(item, index) in order.items" :key="index" class="item-row">
               <text class="item-name">{{ item.productName }}</text>
               <text class="item-quantity">×{{ item.quantity }}</text>
             </view>
@@ -98,11 +96,13 @@
           <!-- 取货信息 -->
           <view class="card-pickup">
             <text class="pickup-icon">📅</text>
-            <text class="pickup-text">取货: {{ order.pickupDateText }} {{ order.pickupPeriodText }}</text>
+            <text class="pickup-text">
+              取货: {{ order.pickupDateText }} {{ order.pickupPeriodText }}
+            </text>
           </view>
 
           <!-- 备注 -->
-          <view class="card-remark" v-if="order.remark">
+          <view v-if="order.remark" class="card-remark">
             <text class="remark-icon">📝</text>
             <text class="remark-text">{{ order.remark }}</text>
           </view>
@@ -168,6 +168,28 @@
 import { ref, reactive, computed } from 'vue'
 import AdminTabBar from '@/components/AdminTabBar.vue'
 
+// 类型定义
+interface OrderItem {
+  productName: string
+  quantity: number
+}
+
+interface AdminOrder {
+  id: string
+  orderNo: string
+  pickupCode: string
+  status: string
+  orderTime: string
+  countdown?: string
+  items: OrderItem[]
+  userName: string
+  userPhone: string
+  pickupDateText: string
+  pickupPeriodText: string
+  payableAmount: number
+  remark: string
+}
+
 // 搜索关键词
 const searchKeyword = ref('')
 
@@ -219,9 +241,7 @@ const orders = reactive([
     status: 'pending',
     orderTime: '14:25下单',
     countdown: '25:30',
-    items: [
-      { productName: '原味可颂', quantity: 3 }
-    ],
+    items: [{ productName: '原味可颂', quantity: 3 }],
     userName: '张三',
     userPhone: '139****6666',
     pickupDateText: '明天',
@@ -252,9 +272,7 @@ const orders = reactive([
     pickupCode: '2864',
     status: 'paid',
     orderTime: '13:50下单',
-    items: [
-      { productName: '法式拿破仑', quantity: 2 }
-    ],
+    items: [{ productName: '法式拿破仑', quantity: 2 }],
     userName: '王五',
     userPhone: '136****4444',
     pickupDateText: '今天',
@@ -268,9 +286,7 @@ const orders = reactive([
     pickupCode: '2863',
     status: 'completed',
     orderTime: '12:30下单',
-    items: [
-      { productName: '草莓千层蛋糕', quantity: 1 }
-    ],
+    items: [{ productName: '草莓千层蛋糕', quantity: 1 }],
     userName: '赵六',
     userPhone: '135****3333',
     pickupDateText: '今天',
@@ -302,9 +318,7 @@ const orders = reactive([
     pickupCode: '2861',
     status: 'cancelled',
     orderTime: '昨天 16:20',
-    items: [
-      { productName: '葡式蛋挞(6个装)', quantity: 1 }
-    ],
+    items: [{ productName: '葡式蛋挞(6个装)', quantity: 1 }],
     userName: '孙八',
     userPhone: '133****1111',
     pickupDateText: '今天',
@@ -326,10 +340,11 @@ const filteredOrders = computed(() => {
   // 搜索筛选
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
-    result = result.filter(o =>
-      o.orderNo.includes(keyword) ||
-      o.pickupCode.includes(keyword) ||
-      o.userPhone.includes(keyword)
+    result = result.filter(
+      o =>
+        o.orderNo.includes(keyword) ||
+        o.pickupCode.includes(keyword) ||
+        o.userPhone.includes(keyword)
     )
   }
 
@@ -390,21 +405,21 @@ function loadMore() {
 }
 
 // 跳转订单详情
-function goOrderDetail(order: any) {
+function goOrderDetail(order: AdminOrder) {
   uni.navigateTo({ url: `/pages/order/detail?id=${order.id}` })
 }
 
 // 提醒付款
-function remindPay(order: any) {
+function remindPay(order: AdminOrder) {
   uni.showToast({ title: `已提醒 ${order.userName} 付款`, icon: 'success' })
 }
 
 // 取消订单
-function cancelOrder(order: any) {
+function cancelOrder(order: AdminOrder) {
   uni.showModal({
     title: '取消订单',
     content: `确定取消订单 #${order.pickupCode}？`,
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         order.status = 'cancelled'
         uni.showToast({ title: '订单已取消', icon: 'success' })
@@ -414,11 +429,11 @@ function cancelOrder(order: any) {
 }
 
 // 联系用户
-function contactUser(order: any) {
+function contactUser(order: AdminOrder) {
   uni.showModal({
     title: '联系用户',
     content: `拨打电话 ${order.userPhone}？`,
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         uni.showToast({ title: '拨打电话', icon: 'none' })
       }
@@ -427,12 +442,12 @@ function contactUser(order: any) {
 }
 
 // 核销订单
-function verifyOrder(order: any) {
-  const itemsText = order.items.map((i: any) => `${i.productName}×${i.quantity}`).join(', ')
+function verifyOrder(order: AdminOrder) {
+  const itemsText = order.items.map((i: OrderItem) => `${i.productName}×${i.quantity}`).join(', ')
   uni.showModal({
     title: '确认核销',
     content: `订单 #${order.pickupCode}\n商品: ${itemsText}`,
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         order.status = 'completed'
         uni.showToast({ title: '核销成功', icon: 'success' })
@@ -445,36 +460,41 @@ function verifyOrder(order: any) {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: $ss-bg-color;
 }
 
 // 顶部搜索区
 .header {
-  background-color: #fff;
-  padding: 88rpx 32rpx 24rpx;
+  background: linear-gradient(180deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  padding: env(safe-area-inset-top) 32rpx 24rpx;
+  padding-top: calc(env(safe-area-inset-top) + 20rpx);
 }
 
 .search-bar {
   display: flex;
   align-items: center;
-  background-color: #f5f5f5;
+  background: $ss-bg-white;
   border-radius: 40rpx;
-  padding: 16rpx 24rpx;
+  padding: 18rpx 28rpx;
+  box-shadow: 0 2rpx 12rpx rgba(196, 164, 107, 0.1);
+  border: 1rpx solid rgba(196, 164, 107, 0.15);
 
   .search-icon {
     font-size: 32rpx;
-    margin-right: 12rpx;
+    margin-right: 16rpx;
+    opacity: 0.6;
   }
 
   .search-input {
     flex: 1;
     font-size: 28rpx;
     background: transparent;
+    color: $ss-text-color;
   }
 
   .clear-btn {
     font-size: 28rpx;
-    color: #999;
+    color: $ss-text-placeholder;
     padding: 8rpx;
   }
 }
@@ -482,29 +502,32 @@ function verifyOrder(order: any) {
 // 日期筛选
 .date-filter {
   display: flex;
-  background-color: #fff;
-  padding: 16rpx 32rpx;
-  gap: 24rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  background: linear-gradient(180deg, $ss-bg-cream 0%, $ss-bg-white 100%);
+  padding: 20rpx 32rpx;
+  gap: 20rpx;
 
   .date-item {
-    padding: 12rpx 32rpx;
+    padding: 14rpx 36rpx;
     font-size: 26rpx;
-    color: #666;
-    background-color: #f5f5f5;
+    color: $ss-text-secondary;
+    background: $ss-bg-white;
     border-radius: 32rpx;
+    border: 1rpx solid rgba(196, 164, 107, 0.2);
+    transition: all 0.2s ease;
 
     &.active {
-      color: #fff;
-      background-color: #8b4513;
+      color: $ss-text-white;
+      background: $ss-gradient-primary;
+      border-color: transparent;
+      box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.3);
     }
   }
 }
 
 // 状态Tab
 .status-tabs {
-  background-color: #fff;
-  border-bottom: 1rpx solid #f0f0f0;
+  background: $ss-bg-white;
+  border-bottom: 1rpx solid rgba(196, 164, 107, 0.1);
 
   .tabs-scroll {
     white-space: nowrap;
@@ -518,14 +541,15 @@ function verifyOrder(order: any) {
   .tab-item {
     display: inline-flex;
     align-items: center;
-    padding: 24rpx 24rpx;
+    padding: 28rpx 24rpx;
     font-size: 28rpx;
-    color: #666;
+    color: $ss-text-secondary;
     position: relative;
+    transition: all 0.2s ease;
 
     &.active {
-      color: #8b4513;
-      font-weight: 500;
+      color: $ss-primary-color;
+      font-weight: 600;
 
       &::after {
         content: '';
@@ -535,7 +559,7 @@ function verifyOrder(order: any) {
         transform: translateX(-50%);
         width: 48rpx;
         height: 6rpx;
-        background-color: #8b4513;
+        background: $ss-gradient-primary;
         border-radius: 3rpx;
       }
     }
@@ -554,12 +578,16 @@ function verifyOrder(order: any) {
 // 订单卡片
 .order-card {
   margin: 24rpx 32rpx;
-  padding: 24rpx;
-  background-color: #fff;
-  border-radius: 20rpx;
+  padding: 28rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
+  transition: all 0.2s ease;
 
   &:active {
-    background-color: #fafafa;
+    transform: scale(0.995);
+    box-shadow: $ss-shadow-base;
   }
 }
 
@@ -567,12 +595,12 @@ function verifyOrder(order: any) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16rpx;
+  margin-bottom: 20rpx;
 
   .pickup-code {
-    font-size: 36rpx;
+    font-size: 40rpx;
     font-weight: 700;
-    color: #333;
+    color: $ss-primary-color;
   }
 
   .header-right {
@@ -583,73 +611,90 @@ function verifyOrder(order: any) {
 
   .order-status {
     font-size: 24rpx;
-    padding: 6rpx 16rpx;
-    border-radius: 8rpx;
+    padding: 8rpx 20rpx;
+    border-radius: 20rpx;
+    font-weight: 500;
 
     &.pending {
-      color: #fa8c16;
-      background-color: #fff7e6;
+      color: $ss-primary-color;
+      background: linear-gradient(
+        135deg,
+        rgba(196, 164, 107, 0.15) 0%,
+        rgba(196, 164, 107, 0.1) 100%
+      );
     }
 
     &.paid {
-      color: #1890ff;
-      background-color: #e6f7ff;
+      color: #5b8ac4;
+      background: linear-gradient(
+        135deg,
+        rgba(91, 138, 196, 0.15) 0%,
+        rgba(91, 138, 196, 0.1) 100%
+      );
     }
 
     &.completed {
-      color: #52c41a;
-      background-color: #f6ffed;
+      color: #6b8e5b;
+      background: linear-gradient(
+        135deg,
+        rgba(107, 142, 91, 0.15) 0%,
+        rgba(107, 142, 91, 0.1) 100%
+      );
     }
 
     &.cancelled {
-      color: #999;
-      background-color: #f5f5f5;
+      color: $ss-text-placeholder;
+      background: rgba(153, 153, 153, 0.1);
     }
   }
 
   .order-time {
     font-size: 24rpx;
-    color: #999;
+    color: $ss-text-placeholder;
   }
 }
 
 .countdown-bar {
   display: flex;
   align-items: center;
-  padding: 12rpx 16rpx;
-  background-color: #fff7e6;
-  border-radius: 8rpx;
-  margin-bottom: 16rpx;
+  padding: 14rpx 20rpx;
+  background: linear-gradient(135deg, rgba(196, 164, 107, 0.15) 0%, rgba(196, 164, 107, 0.08) 100%);
+  border-radius: $ss-radius-md;
+  margin-bottom: 20rpx;
 
   .countdown-icon {
     font-size: 28rpx;
-    margin-right: 8rpx;
+    margin-right: 12rpx;
   }
 
   .countdown-text {
-    font-size: 24rpx;
-    color: #fa8c16;
+    font-size: 26rpx;
+    color: $ss-primary-color;
+    font-weight: 500;
   }
 }
 
 .card-items {
-  padding: 16rpx 0;
-  border-bottom: 1rpx solid #f5f5f5;
+  padding: 20rpx 0;
+  border-bottom: 1rpx dashed rgba(196, 164, 107, 0.2);
 
   .item-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8rpx 0;
+    padding: 10rpx 0;
 
     .item-name {
       font-size: 28rpx;
-      color: #333;
+      color: $ss-text-color;
     }
 
     .item-quantity {
       font-size: 28rpx;
-      color: #666;
+      color: $ss-text-secondary;
+      padding: 4rpx 12rpx;
+      background: rgba(196, 164, 107, 0.1);
+      border-radius: 16rpx;
     }
   }
 }
@@ -658,52 +703,56 @@ function verifyOrder(order: any) {
   display: flex;
   align-items: center;
   gap: 24rpx;
-  padding: 16rpx 0;
-  border-bottom: 1rpx solid #f5f5f5;
+  padding: 20rpx 0;
+  border-bottom: 1rpx dashed rgba(196, 164, 107, 0.2);
 
   .user-name {
-    font-size: 26rpx;
-    color: #333;
+    font-size: 28rpx;
+    color: $ss-text-color;
+    font-weight: 500;
   }
 
   .user-phone {
     font-size: 26rpx;
-    color: #666;
+    color: $ss-text-secondary;
   }
 }
 
 .card-pickup {
   display: flex;
   align-items: center;
-  padding: 16rpx 0;
+  padding: 20rpx 0;
 
   .pickup-icon {
-    font-size: 28rpx;
-    margin-right: 8rpx;
+    font-size: 32rpx;
+    margin-right: 12rpx;
   }
 
   .pickup-text {
-    font-size: 26rpx;
-    color: #666;
+    font-size: 28rpx;
+    color: $ss-primary-color;
+    font-weight: 500;
   }
 }
 
 .card-remark {
   display: flex;
-  align-items: center;
-  padding: 12rpx 16rpx;
-  background-color: #fffbe6;
-  border-radius: 8rpx;
-  margin-top: 8rpx;
+  align-items: flex-start;
+  padding: 16rpx 20rpx;
+  background: linear-gradient(135deg, $ss-bg-cream 0%, rgba(196, 164, 107, 0.1) 100%);
+  border-radius: $ss-radius-md;
+  margin-top: 12rpx;
 
   .remark-icon {
-    font-size: 24rpx;
-    margin-right: 8rpx;
+    font-size: 28rpx;
+    margin-right: 12rpx;
+    flex-shrink: 0;
   }
 
   .remark-text {
-    font-size: 24rpx;
-    color: #d48806;
+    font-size: 26rpx;
+    color: $ss-primary-color;
+    line-height: 1.5;
   }
 }
 
@@ -711,9 +760,9 @@ function verifyOrder(order: any) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 20rpx;
-  margin-top: 16rpx;
-  border-top: 1rpx solid #f5f5f5;
+  padding-top: 24rpx;
+  margin-top: 20rpx;
+  border-top: 1rpx solid rgba(196, 164, 107, 0.15);
 
   .order-amount {
     display: flex;
@@ -722,13 +771,13 @@ function verifyOrder(order: any) {
 
     .amount-label {
       font-size: 24rpx;
-      color: #999;
+      color: $ss-text-secondary;
     }
 
     .amount-value {
-      font-size: 36rpx;
-      font-weight: 600;
-      color: #ff4d4f;
+      font-size: 40rpx;
+      font-weight: 700;
+      color: $ss-primary-color;
     }
   }
 
@@ -739,27 +788,35 @@ function verifyOrder(order: any) {
 }
 
 .action-btn {
-  padding: 12rpx 24rpx;
+  padding: 14rpx 28rpx;
   font-size: 26rpx;
   border-radius: 32rpx;
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
 
   &.primary {
-    color: #fff;
-    background-color: #8b4513;
+    color: $ss-text-white;
+    background: $ss-gradient-primary;
+    box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.3);
   }
 
   &.secondary {
-    color: #666;
-    background-color: #f5f5f5;
+    color: $ss-text-secondary;
+    background: $ss-bg-cream;
+    border: 1rpx solid rgba(196, 164, 107, 0.3);
   }
 }
 
 // 加载更多
 .load-more {
-  padding: 32rpx;
+  padding: 40rpx;
   text-align: center;
   font-size: 26rpx;
-  color: #999;
+  color: $ss-text-placeholder;
 }
 
 // 空状态
@@ -771,13 +828,14 @@ function verifyOrder(order: any) {
   padding: 120rpx 32rpx;
 
   .empty-icon {
-    font-size: 100rpx;
-    margin-bottom: 24rpx;
+    font-size: 120rpx;
+    margin-bottom: 32rpx;
+    opacity: 0.6;
   }
 
   .empty-text {
-    font-size: 28rpx;
-    color: #999;
+    font-size: 30rpx;
+    color: $ss-text-secondary;
   }
 }
 

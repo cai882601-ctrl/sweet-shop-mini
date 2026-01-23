@@ -13,7 +13,7 @@
     :disabled="disabled || loading"
     @tap="handleClick"
   >
-    <view class="ss-button__loading" v-if="loading">
+    <view v-if="loading" class="ss-button__loading">
       <view class="ss-button__loading-icon"></view>
     </view>
     <view class="ss-button__content">

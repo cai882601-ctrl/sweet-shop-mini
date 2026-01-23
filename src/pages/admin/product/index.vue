@@ -5,13 +5,13 @@
       <view class="search-bar">
         <text class="search-icon">🔍</text>
         <input
-          class="search-input"
           v-model="searchKeyword"
+          class="search-input"
           placeholder="搜索商品名称"
           confirm-type="search"
           @confirm="doSearch"
         />
-        <text class="clear-btn" v-if="searchKeyword" @tap="clearSearch">✕</text>
+        <text v-if="searchKeyword" class="clear-btn" @tap="clearSearch">✕</text>
       </view>
     </view>
 
@@ -66,10 +66,10 @@
             <image class="product-image" :src="product.image" mode="aspectFill" />
             <view class="product-info">
               <view class="product-name">{{ product.name }}</view>
-              <view class="product-desc" v-if="product.description">{{ product.description }}</view>
+              <view v-if="product.description" class="product-desc">{{ product.description }}</view>
               <view class="product-price">
                 <text class="price-current">¥{{ (product.price / 100).toFixed(2) }}</text>
-                <text class="price-original" v-if="product.originalPrice">
+                <text v-if="product.originalPrice" class="price-original">
                   ¥{{ (product.originalPrice / 100).toFixed(2) }}
                 </text>
               </view>
@@ -106,12 +106,15 @@
       </view>
 
       <!-- 空状态 -->
-      <view v-else class="empty-state">
-        <text class="empty-icon">🛍️</text>
-        <text class="empty-text">暂无商品</text>
-        <view class="empty-btn" @tap="addProduct">
-          <text>添加商品</text>
-        </view>
+      <view v-else class="empty-wrapper">
+        <SsEmpty
+          type="default"
+          text="暂无商品"
+          hint="赶快添加商品开始售卖吧"
+          :show-action="true"
+          action-text="添加商品"
+          @action="addProduct"
+        />
       </view>
     </scroll-view>
 
@@ -131,6 +134,20 @@
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
 import AdminTabBar from '@/components/AdminTabBar.vue'
+import SsEmpty from '@/components/common/Empty/index.vue'
+
+// 类型定义
+interface AdminProduct {
+  id: string
+  name: string
+  description: string
+  categoryId: string
+  image: string
+  price: number
+  originalPrice: number | null
+  sales: number
+  status: 'on' | 'off'
+}
 
 // 搜索关键词
 const searchKeyword = ref('')
@@ -287,9 +304,10 @@ const filteredProducts = computed(() => {
   // 搜索筛选
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
-    result = result.filter(p =>
-      p.name.toLowerCase().includes(keyword) ||
-      (p.description && p.description.toLowerCase().includes(keyword))
+    result = result.filter(
+      p =>
+        p.name.toLowerCase().includes(keyword) ||
+        (p.description && p.description.toLowerCase().includes(keyword))
     )
   }
 
@@ -331,17 +349,17 @@ function addProduct() {
 }
 
 // 编辑商品
-function editProduct(product: any) {
+function editProduct(product: AdminProduct) {
   uni.showToast({ title: `编辑: ${product.name}`, icon: 'none' })
 }
 
 // 上下架切换
-function toggleStatus(product: any) {
+function toggleStatus(product: AdminProduct) {
   const action = product.status === 'on' ? '下架' : '上架'
   uni.showModal({
     title: `${action}商品`,
     content: `确定${action}「${product.name}」？`,
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         product.status = product.status === 'on' ? 'off' : 'on'
         uni.showToast({ title: `已${action}`, icon: 'success' })
@@ -351,12 +369,12 @@ function toggleStatus(product: any) {
 }
 
 // 删除商品
-function deleteProduct(product: any) {
+function deleteProduct(product: AdminProduct) {
   uni.showModal({
     title: '删除商品',
     content: `确定删除「${product.name}」？删除后无法恢复`,
     confirmColor: '#ff4d4f',
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         const index = products.findIndex(p => p.id === product.id)
         if (index > -1) {
@@ -369,7 +387,7 @@ function deleteProduct(product: any) {
 }
 
 // 库存设置
-function goStockSetting(product: any) {
+function goStockSetting(product: AdminProduct) {
   uni.navigateTo({ url: `/pages/admin/stock/index?productId=${product.id}` })
 }
 </script>
@@ -377,44 +395,49 @@ function goStockSetting(product: any) {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: $ss-bg-color;
 }
 
 // 顶部搜索区
 .header {
-  background-color: #fff;
-  padding: 88rpx 32rpx 24rpx;
+  background: linear-gradient(180deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  padding: env(safe-area-inset-top) 32rpx 24rpx;
+  padding-top: calc(env(safe-area-inset-top) + 20rpx);
 }
 
 .search-bar {
   display: flex;
   align-items: center;
-  background-color: #f5f5f5;
+  background: $ss-bg-white;
   border-radius: 40rpx;
-  padding: 16rpx 24rpx;
+  padding: 18rpx 28rpx;
+  box-shadow: 0 2rpx 12rpx rgba(196, 164, 107, 0.1);
+  border: 1rpx solid rgba(196, 164, 107, 0.15);
 
   .search-icon {
     font-size: 32rpx;
-    margin-right: 12rpx;
+    margin-right: 16rpx;
+    opacity: 0.6;
   }
 
   .search-input {
     flex: 1;
     font-size: 28rpx;
     background: transparent;
+    color: $ss-text-color;
   }
 
   .clear-btn {
     font-size: 28rpx;
-    color: #999;
+    color: $ss-text-placeholder;
     padding: 8rpx;
   }
 }
 
 // 分类Tab
 .category-tabs {
-  background-color: #fff;
-  border-bottom: 1rpx solid #f0f0f0;
+  background: $ss-bg-white;
+  border-bottom: 1rpx solid rgba(196, 164, 107, 0.1);
 
   .tabs-scroll {
     white-space: nowrap;
@@ -428,14 +451,15 @@ function goStockSetting(product: any) {
   .tab-item {
     display: inline-flex;
     align-items: center;
-    padding: 24rpx 20rpx;
+    padding: 28rpx 20rpx;
     font-size: 28rpx;
-    color: #666;
+    color: $ss-text-secondary;
     position: relative;
+    transition: all 0.2s ease;
 
     &.active {
-      color: #8b4513;
-      font-weight: 500;
+      color: $ss-primary-color;
+      font-weight: 600;
 
       &::after {
         content: '';
@@ -445,7 +469,7 @@ function goStockSetting(product: any) {
         transform: translateX(-50%);
         width: 48rpx;
         height: 6rpx;
-        background-color: #8b4513;
+        background: $ss-gradient-primary;
         border-radius: 3rpx;
       }
     }
@@ -460,20 +484,24 @@ function goStockSetting(product: any) {
 // 状态筛选
 .status-filter {
   display: flex;
-  background-color: #fff;
-  padding: 16rpx 32rpx;
-  gap: 24rpx;
+  background: linear-gradient(180deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  padding: 20rpx 32rpx;
+  gap: 20rpx;
 
   .status-item {
-    padding: 12rpx 32rpx;
+    padding: 14rpx 36rpx;
     font-size: 26rpx;
-    color: #666;
-    background-color: #f5f5f5;
+    color: $ss-text-secondary;
+    background: $ss-bg-white;
     border-radius: 32rpx;
+    border: 1rpx solid rgba(196, 164, 107, 0.2);
+    transition: all 0.2s ease;
 
     &.active {
-      color: #fff;
-      background-color: #8b4513;
+      color: $ss-text-white;
+      background: $ss-gradient-primary;
+      border-color: transparent;
+      box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.3);
     }
   }
 }
@@ -486,29 +514,41 @@ function goStockSetting(product: any) {
 // 商品卡片
 .product-card {
   margin: 24rpx 32rpx;
-  background-color: #fff;
-  border-radius: 20rpx;
+  background: linear-gradient(135deg, $ss-bg-white 0%, $ss-bg-cream 100%);
+  border-radius: $ss-radius-lg;
   overflow: hidden;
+  box-shadow: $ss-shadow-sm;
+  border: 1rpx solid rgba(196, 164, 107, 0.1);
+  transition: all 0.2s ease;
 
   &.offline {
-    opacity: 0.6;
+    opacity: 0.7;
 
     .product-image {
-      filter: grayscale(50%);
+      filter: grayscale(40%);
+    }
+
+    .card-content {
+      background: linear-gradient(
+        135deg,
+        rgba(250, 248, 245, 0.8) 0%,
+        rgba(245, 242, 238, 0.8) 100%
+      );
     }
   }
 }
 
 .card-content {
   display: flex;
-  padding: 24rpx;
+  padding: 28rpx;
 
   .product-image {
     width: 180rpx;
     height: 180rpx;
-    border-radius: 16rpx;
+    border-radius: $ss-radius-md;
     flex-shrink: 0;
-    background-color: #f5f5f5;
+    background: $ss-bg-cream;
+    box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
   }
 
   .product-info {
@@ -519,18 +559,18 @@ function goStockSetting(product: any) {
     flex-direction: column;
 
     .product-name {
-      font-size: 30rpx;
-      font-weight: 500;
-      color: #333;
+      font-size: 32rpx;
+      font-weight: 600;
+      color: $ss-text-color;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .product-desc {
-      font-size: 24rpx;
-      color: #999;
-      margin-top: 8rpx;
+      font-size: 26rpx;
+      color: $ss-text-secondary;
+      margin-top: 10rpx;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -539,18 +579,18 @@ function goStockSetting(product: any) {
     .product-price {
       display: flex;
       align-items: baseline;
-      margin-top: 16rpx;
+      margin-top: 20rpx;
       gap: 12rpx;
 
       .price-current {
-        font-size: 36rpx;
-        font-weight: 600;
-        color: #8b5a2b;
+        font-size: 40rpx;
+        font-weight: 700;
+        color: $ss-primary-color;
       }
 
       .price-original {
-        font-size: 24rpx;
-        color: #999;
+        font-size: 26rpx;
+        color: $ss-text-placeholder;
         text-decoration: line-through;
       }
     }
@@ -559,21 +599,22 @@ function goStockSetting(product: any) {
       display: flex;
       align-items: center;
       margin-top: auto;
-      padding-top: 12rpx;
+      padding-top: 16rpx;
 
       .stat-item {
         font-size: 24rpx;
-        color: #999;
+        color: $ss-text-secondary;
       }
 
       .stat-divider {
-        margin: 0 12rpx;
-        color: #e0e0e0;
+        margin: 0 16rpx;
+        color: rgba(196, 164, 107, 0.3);
       }
 
       .stat-link {
-        font-size: 24rpx;
-        color: #8b4513;
+        font-size: 26rpx;
+        color: $ss-primary-color;
+        font-weight: 500;
       }
     }
   }
@@ -583,22 +624,28 @@ function goStockSetting(product: any) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20rpx 24rpx;
-  border-top: 1rpx solid #f5f5f5;
+  padding: 20rpx 28rpx;
+  background: rgba(196, 164, 107, 0.05);
+  border-top: 1rpx dashed rgba(196, 164, 107, 0.2);
 
   .status-badge {
     font-size: 24rpx;
-    padding: 8rpx 20rpx;
-    border-radius: 8rpx;
+    padding: 10rpx 24rpx;
+    border-radius: 20rpx;
+    font-weight: 500;
 
     &.on {
-      color: #52c41a;
-      background-color: #f6ffed;
+      color: #6b8e5b;
+      background: linear-gradient(
+        135deg,
+        rgba(107, 142, 91, 0.15) 0%,
+        rgba(107, 142, 91, 0.1) 100%
+      );
     }
 
     &.off {
-      color: #999;
-      background-color: #f5f5f5;
+      color: $ss-text-placeholder;
+      background: rgba(153, 153, 153, 0.1);
     }
   }
 
@@ -609,54 +656,43 @@ function goStockSetting(product: any) {
 }
 
 .action-btn {
-  padding: 12rpx 24rpx;
+  padding: 14rpx 28rpx;
   font-size: 26rpx;
-  color: #666;
-  background-color: #f5f5f5;
+  color: $ss-text-secondary;
+  background: $ss-bg-white;
   border-radius: 32rpx;
+  border: 1rpx solid rgba(196, 164, 107, 0.3);
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
 
   &.primary {
-    color: #fff;
-    background-color: #52c41a;
+    color: $ss-text-white;
+    background: linear-gradient(135deg, #6b8e5b 0%, #5a7a4a 100%);
+    border: none;
+    box-shadow: 0 4rpx 12rpx rgba(107, 142, 91, 0.3);
   }
 
   &.warn {
-    color: #fff;
-    background-color: #faad14;
+    color: $ss-text-white;
+    background: $ss-gradient-primary;
+    border: none;
+    box-shadow: 0 4rpx 12rpx rgba(196, 164, 107, 0.3);
   }
 
   &.danger {
-    color: #ff4d4f;
-    background-color: #fff1f0;
+    color: #c17a6e;
+    background: rgba(193, 122, 110, 0.1);
+    border: 1rpx solid rgba(193, 122, 110, 0.3);
   }
 }
 
 // 空状态
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 120rpx 32rpx;
-
-  .empty-icon {
-    font-size: 100rpx;
-    margin-bottom: 24rpx;
-  }
-
-  .empty-text {
-    font-size: 28rpx;
-    color: #999;
-    margin-bottom: 32rpx;
-  }
-
-  .empty-btn {
-    padding: 20rpx 48rpx;
-    font-size: 28rpx;
-    color: #fff;
-    background-color: #8b4513;
-    border-radius: 40rpx;
-  }
+.empty-wrapper {
+  padding: 80rpx 32rpx;
 }
 
 // 悬浮添加按钮
@@ -664,23 +700,25 @@ function goStockSetting(product: any) {
   position: fixed;
   right: 32rpx;
   bottom: calc(180rpx + env(safe-area-inset-bottom));
-  width: 100rpx;
-  height: 100rpx;
+  width: 112rpx;
+  height: 112rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #8b4513;
+  background: $ss-gradient-primary;
   border-radius: 50%;
-  box-shadow: 0 8rpx 24rpx rgba(139, 69, 19, 0.4);
+  box-shadow: 0 8rpx 32rpx rgba(196, 164, 107, 0.5);
   z-index: 100;
+  transition: all 0.2s ease;
 
   &:active {
     transform: scale(0.95);
+    box-shadow: 0 4rpx 16rpx rgba(196, 164, 107, 0.4);
   }
 
   .fab-icon {
-    font-size: 56rpx;
-    color: #fff;
+    font-size: 60rpx;
+    color: $ss-text-white;
     font-weight: 300;
   }
 }
